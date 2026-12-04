@@ -1,3 +1,15 @@
+name: Build Bazaar Android APK
+
+on:
+push:
+branches:
+- main
+workflow_dispatch:
+
+jobs:
+build-apk:
+runs-on: ubuntu-latest
+
 steps:
   - name: Checkout Repository
     uses: actions/checkout@v4
@@ -7,18 +19,18 @@ steps:
     with:
       node-version: '20'
 
-  - name: Set up Java 17 (Required for Android Gradle)
+  - name: Set up Java 17
     uses: actions/setup-java@v4
     with:
       distribution: 'temurin'
       java-version: '17'
 
-  - name: Prepare Web Assets & Capacitor Project
+  - name: Prepare Web Assets and Capacitor Project
     run: |
       mkdir -p www
       cp index.html manifest.json sw.js *.svg www/ 2>/dev/null || true
       npm init -y
-      npm install @capacitor/core @capacitor/cli @capacitor/android
+      npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
       npx cap init "Bazaar" "com.bazaar.marketplace" --web-dir=www
       npx cap add android
       npx cap copy android
