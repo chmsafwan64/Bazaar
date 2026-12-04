@@ -1,14 +1,3 @@
-name: Build Bazaar Android APK
-
-on:
-push:
-branches: [ main ]
-workflow_dispatch:
-
-jobs:
-build-apk:
-runs-on: ubuntu-latest
-
 steps:
   - name: Checkout Repository
     uses: actions/checkout@v4
