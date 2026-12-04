@@ -30,7 +30,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #0b0719;
     --bg2: #140e29;
     --card: rgba(24, 17, 48, 0.88);
@@ -50,27 +50,6 @@
     --hero-bg: linear-gradient(135deg, #1e1b4b 0%, #3730a3 48%, #be123c 100%);
     color-scheme: dark;
   }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0b0719;
-  --bg2: #140e29;
-  --card: rgba(24, 17, 48, 0.88);
-  --card-solid: #171030;
-  --tx: #fdf8fa;
-  --mu: #b4a7d6;
-  --ac: #f43f5e;
-  --ac-rgb: 244, 63, 94;
-  --ac2: #6366f1;
-  --ac2-soft: rgba(244, 63, 94, 0.14);
-  --hot: #fb7185;
-  --ok: #10b981;
-  --warn: #f59e0b;
-  --bd: rgba(165, 180, 252, 0.18);
-  --sh: 0 14px 34px rgba(5, 2, 16, 0.55);
-  --glow: 0 8px 26px rgba(244, 63, 94, 0.34);
-  --hero-bg: linear-gradient(135deg, #1e1b4b 0%, #3730a3 48%, #be123c 100%);
-  color-scheme: dark;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -202,6 +181,8 @@ label { font-size: 12.5px; color: var(--mu); display: block; margin-top: 9px; fo
 .news-item:last-child { border-bottom: 0; padding-bottom: 0; }
 .news-badge { padding: 3px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, var(--ac), var(--ac2)); color: #fff; white-space: nowrap; }
 
+.map-frame { width: 100%; height: 190px; border: 1px solid var(--bd); border-radius: 16px; margin: 8px 0; background: var(--bg2); }
+
 /* Embedded Homepage Bazaar AI Bot */
 .ai-home-card {
   background: linear-gradient(145deg, rgba(225, 29, 72, 0.12), rgba(79, 70, 229, 0.16)), var(--card);
@@ -236,14 +217,19 @@ nav {
   background: var(--card-solid);
   border-top: 1px solid var(--bd);
   display: flex;
-  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 15;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.25);
 }
-nav button { flex: 1; background: none; box-shadow: none; color: var(--mu); padding: 5px 0; font-size: 11px; position: relative; font-weight: 700; flex-direction: column; gap: 2px; }
-nav button b { display: block; font-size: 19px; }
+nav button {
+  flex: 1; background: none; box-shadow: none; color: var(--mu);
+  padding: 4px 0; font-size: 11px; position: relative; font-weight: 700;
+  flex-direction: column; gap: 4px;
+}
+nav button svg { width: 22px; height: 22px; transition: transform .2s, color .2s; }
 nav button.on { color: var(--ac); }
-nav i { position: absolute; top: 2px; right: 24%; background: var(--ac); color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 6px; font-style: normal; }
+nav button.on svg { transform: translateY(-2px) scale(1.08); }
+nav i { position: absolute; top: 0; right: 24%; background: linear-gradient(135deg, var(--ac), var(--ac2)); color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 6px; font-style: normal; box-shadow: 0 2px 8px rgba(225,29,72,.4); }
 
 /* Slide-out Sidebar Drawer */
 .drawer-mask { position: fixed; inset: 0; background: rgba(5, 2, 16, 0.72); backdrop-filter: blur(6px); z-index: 40; display: flex; }
@@ -251,9 +237,33 @@ nav i { position: absolute; top: 2px; right: 24%; background: var(--ac); color: 
 .drawer-item { width: 100%; justify-content: flex-start; background: transparent; box-shadow: none; color: var(--tx); padding: 11px 12px; border-radius: 14px; margin-bottom: 4px; font-weight: 600; }
 .drawer-item:hover, .drawer-item.on { background: var(--ac2-soft); color: var(--ac); }
 
+/* Flagship Social Auth Modal (TikTok / Google / Facebook style) */
+.auth-hero {
+  background: linear-gradient(135deg, #2e1065, #4338ca 52%, #e11d48);
+  margin: -18px -18px 16px -18px;
+  padding: 24px 18px 20px;
+  color: #fff;
+  text-align: center;
+  border-radius: 20px 20px 26px 26px;
+  position: relative;
+}
+.auth-tabs { display: flex; background: var(--bg2); padding: 4px; border-radius: 14px; margin-bottom: 14px; border: 1px solid var(--bd); }
+.auth-tab { flex: 1; padding: 8px; border-radius: 11px; background: transparent; color: var(--mu); box-shadow: none; font-size: 13px; }
+.auth-tab.on { background: var(--card-solid); color: var(--tx); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+.social-btn {
+  width: 100%; padding: 12px 14px; border-radius: 14px; font-weight: 700; font-size: 13.5px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.social-btn.google { background: #ffffff; color: #1f2937; border: 1px solid #e5e7eb; }
+.social-btn.facebook { background: #1877f2; color: #ffffff; }
+.social-btn.tiktok { background: #0f0f14; color: #ffffff; border: 1px solid rgba(255,255,255,0.15); }
+.divider { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: var(--mu); font-size: 12px; font-weight: 600; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--bd); }
+
 /* Modal & Toast */
-.mask { position: fixed; inset: 0; background: rgba(5, 2, 16, 0.76); backdrop-filter: blur(8px); z-index: 50; overflow-y: auto; padding: 16px; display: grid; place-items: center; }
-.mask .card { width: 100%; max-width: 480px; padding: 18px; cursor: default; transform: none !important; }
+.mask { position: fixed; inset: 0; background: rgba(5, 2, 16, 0.78); backdrop-filter: blur(10px); z-index: 50; overflow-y: auto; padding: 16px; display: grid; place-items: center; }
+.mask .card { width: 100%; max-width: 460px; padding: 18px; cursor: default; transform: none !important; border-radius: 24px; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 10px 18px; border-radius: 30px; z-index: 60; font-weight: 700; font-size: 13px; white-space: nowrap; }
 </style>
 </head>
@@ -277,8 +287,6 @@ nav i { position: absolute; top: 2px; right: 24%; background: var(--ac); color: 
     </div>
     <div class="row">
       <button class="g sm" id="locb">📍 Location</button>
-      <button class="g sm" id="notifBtn" title="Notifications">🔔</button>
-      <button class="g sm" id="th" title="Theme">🌓</button>
       <button class="g sm" id="lg" title="Account">👤</button>
     </div>
   </div>
@@ -357,6 +365,7 @@ let me = ls.get('bazaar_user', null);
 let admin = ls.get('bazaar_admin', false);
 let unlocked = ls.get('bazaar_plugins_unlocked', false);
 let loc = ls.get('bazaar_loc', null);
+let locPref = ls.get('bazaar_loc_pref', 'ask'); // 'always' | 'ask' | 'never'
 let cart = ls.get('bazaar_cart', []);
 let favs = ls.get('bazaar_favs', []);
 let view = 'home';
@@ -368,10 +377,6 @@ let aiState = 'Monitoring';
 let aiHistory = ls.get('bazaar_ai_chat', [
   { role: 'bot', text: '👋 Salam! I am Bazaar AI Sentinel. Tell me what you feel like eating or ask me to find nearby shops!' }
 ]);
-
-// Theme sync with mobile system theme
-const savedTheme = ls.get('bazaar_theme_override', '');
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 
 const isOwnerAccount = u => {
   if (!u) return false;
@@ -418,98 +423,197 @@ function go(v, id) {
   window.scrollTo(0, 0);
 }
 
-// ==================== PERMISSIONS (NOTIFICATIONS, LOCATION, MIC & GALLERY) ====================
+// ==================== STARTUP NOTIFICATION PERMISSION ====================
 function promptStartupNotifications() {
-  if (ls.get('bazaar_notif_asked', false)) return;
-  ls.set('bazaar_notif_asked', true);
-  if ('Notification' in window && Notification.permission === 'default') {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
     const m = modal(
-      h('h3', { style: 'margin:0 0 6px' }, '🔔 Enable Order & Offer Alerts'),
-      h('p', { class: 'mu' }, 'Allow Bazaar notifications so you get live updates on your food orders and nearby flash deals.'),
+      h('h3', { style: 'margin:0 0 6px' }, '🔔 Allow Bazaar Notifications'),
+      h('p', { class: 'mu' }, 'Get instant updates on your orders, delivery status, and new local offers.'),
       h('div', { class: 'row', style: 'margin-top:12px' },
         h('button', {
           onclick: async () => {
             m.remove();
             try {
               const res = await Notification.requestPermission();
-              toast(res === 'granted' ? '🔔 Notifications enabled!' : 'Notifications skipped');
+              if (res === 'granted') toast('🔔 Notifications allowed');
             } catch {}
           }
-        }, 'Allow Notifications'),
-        h('button', { class: 'g', onclick: () => m.remove() }, 'Later')
+        }, 'Allow'),
+        h('button', { class: 'g', onclick: () => m.remove() }, "Don't Allow")
       )
     );
   }
 }
 
-function triggerNativeMicAndGallery(afterCb) {
+// ==================== BACKEND / ON-DEMAND MIC & GALLERY PERMISSIONS ====================
+async function ensureMicPermission(onReady) {
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      onReady();
+    } else {
+      onReady();
+    }
+  } catch {
+    toast('🎙️ Please allow Microphone access in your browser/app permissions');
+  }
+}
+
+function openGalleryPicker(maxWidth, onDataUrl) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxWidth / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = img.width * k;
+        c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        onDataUrl(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  };
+  input.click();
+}
+
+// ==================== PRECISE GPS & INTERACTIVE MAP LOCATION ====================
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    const a = data.address || {};
+    return a.suburb || a.neighbourhood || a.city || a.town || a.village || (lat.toFixed(4) + ', ' + lng.toFixed(4));
+  } catch {
+    return lat.toFixed(4) + ', ' + lng.toFixed(4);
+  }
+}
+
+function showInteractiveMapModal(initialLat, initialLng, cb) {
+  let curLat = initialLat || 32.2902;
+  let curLng = initialLng || 72.2818;
+  const statusEl = h('div', { class: 'mu', style: 'margin:6px 0' }, 'Detecting exact street address from map…');
+  const iframe = h('iframe', {
+    class: 'map-frame',
+    src: `https://www.openstreetmap.org/export/embed.html?bbox=${curLng - 0.015}%2C${curLat - 0.015}%2C${curLng + 0.015}%2C${curLat + 0.015}&layer=mapnik&marker=${curLat}%2C${curLng}`
+  });
+
+  const updatePin = async (lat, lng) => {
+    curLat = lat;
+    curLng = lng;
+    iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.015}%2C${lat - 0.015}%2C${lng + 0.015}%2C${lat + 0.015}&layer=mapnik&marker=${lat}%2C${lng}`;
+    statusEl.textContent = '📡 Resolving precise map address…';
+    const areaName = await reverseGeocode(lat, lng);
+    statusEl.textContent = `📍 ${areaName} (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    return areaName;
+  };
+
+  let resolvedName = '';
+  updatePin(curLat, curLng).then(n => { resolvedName = n; });
+
   const m = modal(
-    h('h3', { style: 'margin:0 0 6px' }, '🎙️ Microphone & 🖼️ Gallery Access'),
-    h('p', { class: 'mu' }, 'Grant in-app access to your Microphone (for voice search & AI chat) and Photo Gallery (for payment proofs & shop photos).'),
-    h('div', { class: 'row', style: 'margin-top:12px' },
+    h('h3', { style: 'margin:0 0 4px' }, '🗺️ Precise Map Location'),
+    h('p', { class: 'mu' }, 'Auto-detect your exact GPS position on the map so nearby shops sort accurately.'),
+    iframe,
+    statusEl,
+    h('div', { class: 'row', style: 'margin-top:8px' },
       h('button', {
-        onclick: async () => {
-          try {
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-              stream.getTracks().forEach(t => t.stop());
-              toast('🎙️ Microphone access granted!');
-            }
-          } catch {
-            toast('Microphone permission prompt completed');
-          }
-          const picker = document.createElement('input');
-          picker.type = 'file';
-          picker.accept = 'image/*';
-          picker.onchange = () => {
-            if (picker.files && picker.files[0]) toast('🖼️ Gallery access verified!');
-          };
-          picker.click();
-          m.remove();
-          if (afterCb) afterCb();
+        class: 'g',
+        onclick: () => {
+          if (!navigator.geolocation) return toast('GPS unavailable');
+          statusEl.textContent = '🛰️ Acquiring high-accuracy GPS fix…';
+          navigator.geolocation.getCurrentPosition(
+            async pos => {
+              resolvedName = await updatePin(pos.coords.latitude, pos.coords.longitude);
+            },
+            () => toast('Could not get GPS signal — check device location'),
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
         }
-      }, 'Allow Mic & Gallery'),
-      h('button', { class: 'g', onclick: () => { m.remove(); if (afterCb) afterCb(); } }, 'Skip')
+      }, '🛰️ Auto-Detect GPS'),
+      h('button', {
+        style: 'flex:1',
+        onclick: () => {
+          loc = { lat: curLat, lng: curLng, name: resolvedName || (curLat.toFixed(4) + ', ' + curLng.toFixed(4)) };
+          ls.set('bazaar_loc', loc);
+          m.remove();
+          toast('📍 Location locked: ' + loc.name);
+          if (cb) cb(loc);
+          else render();
+        }
+      }, 'Confirm Map Location ✓')
     )
   );
 }
 
-function requestDeviceLocation(cb) {
-  const applyCoords = (lat, lng, label) => {
-    loc = { lat, lng, name: label || (lat.toFixed(3) + ', ' + lng.toFixed(3)) };
-    ls.set('bazaar_loc', loc);
-    toast('📍 Location active: ' + loc.name);
-    if (cb) cb(loc);
-    else render();
+function requestDeviceLocation(cb, forcePrompt) {
+  if (!forcePrompt && locPref === 'never') {
+    return toast('Location is set to Never. Tap 📍 Location to change.');
+  }
+
+  const runGps = () => {
+    if (!navigator.geolocation) return showInteractiveMapModal(null, null, cb);
+    toast('🛰️ Auto-detecting precise GPS location…');
+    navigator.geolocation.getCurrentPosition(
+      async pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const name = await reverseGeocode(lat, lng);
+        loc = { lat, lng, name };
+        ls.set('bazaar_loc', loc);
+        toast('📍 Location set: ' + name);
+        if (cb) cb(loc);
+        else render();
+      },
+      () => showInteractiveMapModal(null, null, cb),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
-  if (navigator.geolocation) {
-    toast('📡 Detecting GPS location…');
-    navigator.geolocation.getCurrentPosition(
-      pos => applyCoords(pos.coords.latitude, pos.coords.longitude, 'Current GPS'),
-      () => openCityFallbackModal(applyCoords),
-      { enableHighAccuracy: true, timeout: 9000 }
-    );
-  } else {
-    openCityFallbackModal(applyCoords);
+  if (!forcePrompt && locPref === 'always') {
+    return runGps();
   }
-}
 
-function openCityFallbackModal(applyCoords) {
-  const cities = [
-    ['Jauharabad', 32.2902, 72.2818],
-    ['Khushab', 32.2967, 72.3525],
-    ['Lahore', 31.5204, 74.3587],
-    ['Islamabad', 33.6844, 73.0479],
-    ['Karachi', 24.8607, 67.0011]
-  ];
+  // Native-style Android/iOS permission dialog: While using app / Only this time / Never
   const m = modal(
-    h('h3', { style: 'margin:0 0 6px' }, '📍 Select Your Location'),
-    h('p', { class: 'mu' }, 'Choose your city so Bazaar can sort nearby registered shops by distance:'),
-    h('div', { class: 'row', style: 'margin-top:10px' },
-      cities.map(([name, lat, lng]) =>
-        h('button', { class: 'g', onclick: () => { m.remove(); applyCoords(lat, lng, name); } }, '📍 ' + name)
-      )
+    h('h3', { style: 'margin:0 0 6px' }, '📍 Allow Bazaar to access this device’s precise location?'),
+    h('p', { class: 'mu' }, 'Used to automatically locate you on the map and show registered shops nearest to you.'),
+    h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:12px' },
+      h('button', {
+        onclick: () => {
+          locPref = 'always';
+          ls.set('bazaar_loc_pref', 'always');
+          m.remove();
+          runGps();
+        }
+      }, 'While using the app'),
+      h('button', {
+        class: 'g',
+        onclick: () => {
+          locPref = 'ask';
+          ls.set('bazaar_loc_pref', 'ask');
+          m.remove();
+          runGps();
+        }
+      }, 'Only this time'),
+      h('button', {
+        class: 'g',
+        onclick: () => {
+          locPref = 'never';
+          ls.set('bazaar_loc_pref', 'never');
+          m.remove();
+          toast('Location access denied');
+        }
+      }, 'Never')
     )
   );
 }
@@ -528,65 +632,137 @@ function completeLogin(userObj) {
     toast('✅ Signed in as ' + (me.name || me.email || me.phone));
   }
   render();
-  triggerNativeMicAndGallery(() => promptStartupNotifications());
+  if (locPref !== 'never' && !loc) {
+    setTimeout(() => requestDeviceLocation(null, false), 350);
+  }
 }
 
 function openAuthModal(isStartup) {
-  const em = h('input', { type: 'email', placeholder: 'Email (use owner@bazaar.app for Owner Access)' });
-  const pw = h('input', { type: 'password', placeholder: 'Password (min 6 chars)' });
-  const ph = h('input', { type: 'tel', placeholder: 'Phone e.g. 03093214855' });
-  const otp = h('input', { placeholder: 'Enter 6-digit SMS OTP', style: 'display:none' });
-  let otpSent = false;
+  let mode = 'phone'; // 'phone' | 'email'
+  const box = h('div', {});
 
-  const m = modal(
-    h('h3', { style: 'margin:0 0 4px' }, isStartup ? '👋 Welcome to Bazaar' : '🔐 Sign In / Sign Up'),
-    h('p', { class: 'mu' }, 'Log in with Google, Facebook, Phone Number, or Email to order or open a shop.'),
-    h('button', {
-      style: 'width:100%;margin:4px 0;background:#fff;color:#111;border:1px solid #ddd',
-      onclick: () => { m.remove(); completeLogin({ id: 'g_' + uid(), name: 'Google User', email: 'user@gmail.com', provider: 'Google' }); }
-    }, '🔵 Continue with Google'),
-    h('button', {
-      style: 'width:100%;margin:4px 0;background:#1877f2;color:#fff',
-      onclick: () => { m.remove(); completeLogin({ id: 'fb_' + uid(), name: 'Facebook User', email: 'user@facebook.com', provider: 'Facebook' }); }
-    }, '📘 Continue with Facebook'),
-    h('label', {}, 'Phone Number (SMS OTP)'),
-    ph,
-    otp,
-    h('button', {
-      class: 'g',
-      style: 'width:100%;margin-top:4px',
-      onclick: () => {
-        const clean = ph.value.replace(/\D/g, '');
-        if (clean.length < 10) return toast('Enter a valid phone number');
-        if (!otpSent) {
-          otpSent = true;
-          otp.style.display = 'block';
-          otp.value = '482910';
-          toast('📲 SMS OTP sent to ' + ph.value);
-        } else {
-          m.remove();
-          completeLogin({ id: 'ph_' + clean, name: 'User ' + clean.slice(-4), phone: clean, provider: 'Phone' });
-        }
-      }
-    }, '📲 Verify Phone Number'),
-    h('label', {}, 'Email & Password'),
-    em,
-    pw,
-    h('div', { class: 'row', style: 'margin-top:10px' },
+  const renderAuthContent = () => {
+    const ph = h('input', { type: 'tel', placeholder: '0300 1234567' });
+    const otp = h('input', { placeholder: 'Enter 6-digit SMS code', style: 'display:none' });
+    let otpSent = false;
+
+    const em = h('input', { type: 'email', placeholder: 'Email (use owner@bazaar.app for Owner)' });
+    const pw = h('input', { type: 'password', placeholder: 'Password' });
+
+    box.replaceChildren(
+      h('div', { class: 'auth-hero' },
+        h('div', { class: 'logo-mark', style: 'margin:0 auto 10px;width:48px;height:48px;border-radius:16px' },
+          h('span', { style: 'font-size:24px' }, '🛍️')
+        ),
+        h('h2', { style: 'margin:0;font-size:21px;font-weight:800' }, isStartup ? 'Sign in to Bazaar' : 'Welcome Back'),
+        h('div', { style: 'font-size:12.5px;opacity:.9;margin-top:4px' }, 'Order local food, unlock AI tools & manage your shop')
+      ),
+
+      // Social Login Buttons (Google, Facebook, TikTok-style quick login)
       h('button', {
-        style: 'flex:1',
-        onclick: () => {
-          if (!em.value.includes('@') || pw.value.length < 4) return toast('Enter valid email & password');
-          m.remove();
-          completeLogin({ id: 'em_' + em.value.toLowerCase(), name: em.value.split('@')[0], email: em.value.trim(), provider: 'Email' });
-        }
-      }, 'Log In / Sign Up'),
-      h('button', { class: 'g', onclick: () => { m.remove(); promptStartupNotifications(); } }, 'Browse First')
-    )
-  );
+        class: 'social-btn google',
+        onclick: () => { m.remove(); completeLogin({ id: 'g_' + uid(), name: 'Google Member', email: 'member@gmail.com', provider: 'Google' }); }
+      },
+        h('span', { style: 'font-weight:900;color:#ea4335;font-size:16px' }, 'G'),
+        'Continue with Google'
+      ),
+      h('button', {
+        class: 'social-btn facebook',
+        onclick: () => { m.remove(); completeLogin({ id: 'fb_' + uid(), name: 'Facebook Member', email: 'member@facebook.com', provider: 'Facebook' }); }
+      },
+        h('span', { style: 'font-weight:900;font-size:16px' }, 'f'),
+        'Continue with Facebook'
+      ),
+      h('button', {
+        class: 'social-btn tiktok',
+        onclick: () => { m.remove(); completeLogin({ id: 'tt_' + uid(), name: 'Creator Account', email: 'creator@bazaar.app', provider: 'QuickPass' }); }
+      },
+        h('span', { style: 'font-size:15px' }, '⚡'),
+        'One-Tap Instant Pass'
+      ),
+
+      h('div', { class: 'divider' }, 'OR CONTINUE WITH'),
+
+      h('div', { class: 'auth-tabs' },
+        h('button', { class: 'auth-tab' + (mode === 'phone' ? ' on' : ''), onclick: () => { mode = 'phone'; renderAuthContent(); } }, '📱 Phone OTP'),
+        h('button', { class: 'auth-tab' + (mode === 'email' ? ' on' : ''), onclick: () => { mode = 'email'; renderAuthContent(); } }, '✉️ Email / Owner')
+      ),
+
+      mode === 'phone'
+        ? h('div', {},
+            ph,
+            otp,
+            h('button', {
+              style: 'width:100%;margin-top:6px;padding:13px',
+              onclick: () => {
+                const clean = ph.value.replace(/\D/g, '');
+                if (clean.length < 10) return toast('Enter a valid 11-digit phone number');
+                if (!otpSent) {
+                  otpSent = true;
+                  otp.style.display = 'block';
+                  otp.value = '482910';
+                  toast('📲 SMS verification code sent!');
+                } else {
+                  m.remove();
+                  completeLogin({ id: 'ph_' + clean, name: 'Member ' + clean.slice(-4), phone: clean, provider: 'Phone' });
+                }
+              }
+            }, 'Send Code & Continue →')
+          )
+        : h('div', {},
+            em,
+            pw,
+            h('button', {
+              style: 'width:100%;margin-top:6px;padding:13px',
+              onclick: () => {
+                if (!em.value.includes('@') || pw.value.length < 4) return toast('Enter valid email & password');
+                m.remove();
+                completeLogin({ id: 'em_' + em.value.toLowerCase(), name: em.value.split('@')[0], email: em.value.trim(), provider: 'Email' });
+              }
+            }, 'Log In / Sign Up →')
+          ),
+
+      h('div', { style: 'text-align:center;margin-top:12px' },
+        h('button', {
+          class: 'g sm',
+          style: 'border:0;background:transparent;color:var(--mu)',
+          onclick: () => { m.remove(); if (locPref !== 'never' && !loc) requestDeviceLocation(null, false); }
+        }, 'Continue as Guest →')
+      )
+    );
+  };
+
+  const m = modal(box);
+  renderAuthContent();
 }
 
-// ==================== ALWAYS-ON HOMEPAGE BAZAAR AI BOT ====================
+// ==================== MOOD ENGINE & ALWAYS-ON HOMEPAGE BAZAAR AI BOT ====================
+const MOOD_KEYWORDS = {
+  hungry: ['biryani', 'burger', 'pizza', 'karahi', 'rice', 'chicken', 'meal', 'combo', 'platter', 'shawarma'],
+  rainy: ['pakora', 'chai', 'tea', 'samosa', 'soup', 'coffee', 'fries', 'hot', 'roll'],
+  sad: ['chocolate', 'ice cream', 'cake', 'brownie', 'sweet', 'dessert', 'pizza', 'fries'],
+  healthy: ['salad', 'juice', 'grilled', 'soup', 'oats', 'fruit', 'wrap', 'smoothie'],
+  spicy: ['spicy', 'tikka', 'karahi', 'masala', 'wings', 'chili', 'bbq', 'zinger'],
+  celebrate: ['cake', 'platter', 'pizza', 'party', 'sweet', 'mithai', 'ice cream', 'family']
+};
+
+function getMoodRecommendations(moodText) {
+  const low = moodText.toLowerCase();
+  let matchedWords = low.split(/\W+/).filter(w => w.length > 2);
+  for (const [k, words] of Object.entries(MOOD_KEYWORDS)) {
+    if (low.includes(k)) matchedWords = [...matchedWords, ...words];
+  }
+  const allProds = rows('products');
+  if (!allProds.length) return [];
+  const scored = allProds.map(p => {
+    const hay = (p.name + ' ' + (p.cat || '') + ' ' + (p.desc || '')).toLowerCase();
+    let score = 0;
+    matchedWords.forEach(w => { if (hay.includes(w)) score += 3; });
+    return { p, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  return scored.length ? scored.slice(0, 4).map(x => x.p) : allProds.slice(0, 3);
+}
+
 function sendAiPrompt(rawText) {
   const text = (rawText || '').trim();
   if (!text) return;
@@ -606,23 +782,33 @@ function sendAiPrompt(rawText) {
     const visibleProds = rows('products');
     let reply = '';
 
-    if (low.includes('shop') || low.includes('near') || low.includes('food') || low.includes('eat') || low.includes('hungry')) {
+    // Check if user mentioned a budget number (e.g., "budget 500" or "under 1000")
+    const budgetMatch = low.match(/(?:budget|under|for|rs|pkr)\s*(\d{2,6})/);
+    if (budgetMatch) {
+      const budget = +budgetMatch[1];
+      const plan = buildBudgetMenu(budget);
+      reply = plan.items.length
+        ? `💰 Best Menu in Rs ${budget}: ${plan.items.map(i => i.name + ' (Rs ' + i.price + ')').join(' + ')} = Rs ${plan.total} (Saved Rs ${budget - plan.total})!`
+        : `💰 No items listed under Rs ${budget} yet. Open the Budget Menu Planner in the sidebar menu once shops add items!`;
+    } else if (Object.keys(MOOD_KEYWORDS).some(k => low.includes(k)) || low.includes('mood') || low.includes('feel') || low.includes('crav')) {
+      const picks = getMoodRecommendations(low);
+      if (picks.length) {
+        reply = '🧠 Mood & Craving Match: Based on your vibe, I recommend ' +
+          picks.map(p => `${p.name} (${money(p.price)})`).join(', ') + '!';
+      } else {
+        reply = '🎭 I detected your mood! As soon as local shops add their dishes, I will match your exact cravings automatically.';
+      }
+    } else if (low.includes('shop') || low.includes('near')) {
       if (!visibleShops.length) {
-        reply = '🏪 No shops are registered yet! Tap "My Shop" below to be the very first merchant on Bazaar.';
+        reply = '🏪 No shops are registered yet! Tap "My Shop" below to be the first merchant on Bazaar.';
       } else {
         const sorted = [...visibleShops].sort((a, b) => distKm(a) - distKm(b));
-        reply = '📍 Found ' + sorted.length + ' registered shop(s): ' +
-          sorted.slice(0, 3).map(s => s.name + (distKm(s) < 1e8 ? ' (' + distKm(s).toFixed(1) + ' km)' : '')).join(', ') +
-          '. Tap any shop card below to view menus & buyer reviews!';
+        reply = '📍 Nearby Registered Shops: ' +
+          sorted.slice(0, 3).map(s => s.name + (distKm(s) < 1e8 ? ' (' + distKm(s).toFixed(1) + ' km)' : '')).join(', ') + '.';
       }
-    } else if (low.includes('deal') || low.includes('offer') || low.includes('discount')) {
-      const deals = visibleProds.filter(p => p.old > p.price);
-      reply = deals.length
-        ? '🔥 Hot Deals right now: ' + deals.slice(0, 3).map(p => p.name + ' (' + money(p.price) + ')').join(', ')
-        : '✨ Check the New Launch Offers carousel right below me—lifetime merchant access is Rs 599!';
     } else {
-      reply = '🤖 I am actively monitoring nearby registered shops, prices, and your location' +
-        (loc ? ' (' + loc.name + ')' : '') + '. Ask me about nearby shops, mood meals, or deals!';
+      reply = '🤖 Bazaar AI is monitoring your mood, budget & live location' +
+        (loc ? ' (' + loc.name + ')' : '') + '. Try asking: "Budget 800 menu", "Rainy mood food", or "Nearby shops"!';
     }
 
     aiHistory.push({ role: 'bot', text: reply });
@@ -676,39 +862,24 @@ function renderHomepageAiBot() {
   );
 }
 
-// ==================== VOICE SEARCH & IMAGE HELPER ====================
+// ==================== ON-DEMAND VOICE SEARCH ====================
 function startVoiceSearch() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast('🎙️ Voice recognition not supported on this browser');
-  const rec = new SR();
-  rec.lang = 'en-US';
-  toast('🎙️ Listening… speak now');
-  rec.onresult = e => {
-    const spoken = e.results[0][0].transcript;
-    document.getElementById('q').value = spoken;
-    q = spoken.toLowerCase();
-    render();
-    toast('🔎 Searched: ' + spoken);
-  };
-  rec.onerror = () => toast('Could not hear clearly, try again');
-  rec.start();
-}
-
-function readImg(file, max, cb) {
-  const r = new FileReader();
-  r.onload = () => {
-    const i = new Image();
-    i.onload = () => {
-      const k = Math.min(1, max / Math.max(i.width, i.height));
-      const c = document.createElement('canvas');
-      c.width = i.width * k;
-      c.height = i.height * k;
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-      cb(c.toDataURL('image/jpeg', 0.7));
+  ensureMicPermission(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return toast('🎙️ Voice recognition ready (speak on supported mobile browser)');
+    const rec = new SR();
+    rec.lang = 'en-US';
+    toast('🎙️ Listening… speak now');
+    rec.onresult = e => {
+      const spoken = e.results[0][0].transcript;
+      document.getElementById('q').value = spoken;
+      q = spoken.toLowerCase();
+      render();
+      toast('🔎 Searched: ' + spoken);
     };
-    i.src = r.result;
-  };
-  r.readAsDataURL(file);
+    rec.onerror = () => toast('Could not hear clearly, try again');
+    rec.start();
+  });
 }
 
 // ==================== HOMEPAGE (AI BOT + OFFERS + NEWS + REGISTERED SHOPS WITH RATINGS) ====================
@@ -732,7 +903,7 @@ function pageHome() {
 
   wrap.append(h('div', { class: 'row sp' },
     h('div', { class: 'h' }, '🏪 Registered Shops' + (loc ? ' near ' + loc.name : '')),
-    !loc ? h('button', { class: 'g sm', onclick: () => requestDeviceLocation() }, '📍 Sort by distance') : null
+    h('button', { class: 'g sm', onclick: () => showInteractiveMapModal(loc?.lat, loc?.lng) }, loc ? '🗺️ Map' : '📍 Set Map')
   ));
 
   if (visibleShops.length) {
@@ -863,174 +1034,174 @@ function pageShop() {
             who: buyerName.value.trim(),
             text: buyerComment.value.trim(),
             at: Date.now()
-          });
-          saveD();
-          toast('⭐ Rating & comment posted!');
-          render();
-        }
-      }, 'Post Rating & Comment')
-    )
-  );
+// ==================== BUYER & SELLER PLUGINS AND TOOLS (EXCLUSIVELY IN SIDEBAR) ====================
+function buildBudgetMenu(budget) {
+  const available = rows('products').filter(p => p.price > 0 && p.price <= budget).sort((a, b) => b.price - a.price);
+  const chosen = [];
+  let spent = 0;
+  for (const item of available) {
+    if (spent + item.price <= budget) {
+      chosen.push(item);
+      spent += item.price;
+    }
+  }
+  return { items: chosen, total: spent, remaining: budget - spent };
 }
 
-// ==================== PRODUCT CARD, CART & WHATSAPP CHECKOUT ====================
-function pcard(p) {
-  const s = shop(p.shop);
-  const f = favs.includes(p.id);
-  const off = p.old > p.price ? Math.round(100 - p.price / p.old * 100) : 0;
-  return h('div', { class: 'card', onclick: () => addCart(p) },
-    h('div', { class: 'im', style: p.img ? `background-image:url(${p.img})` : `background:${grad(s?.color)}` },
-      !p.img && (s?.emoji || '🍔'),
-      off ? h('i', { class: 'badge' }, '-' + off + '%') : null,
-      h('button', {
-        class: 'heart',
-        onclick: e => {
-          e.stopPropagation();
-          favs = f ? favs.filter(x => x !== p.id) : [...favs, p.id];
-          ls.set('bazaar_favs', favs);
-          render();
-        }
-      }, f ? '♥' : '♡')
-    ),
-    h('div', { class: 'bd' },
-      h('h3', {}, p.name),
-      h('div', { class: 'mu' }, p.cat || s?.name || ''),
-      h('div', { style: 'margin-top:4px' },
-        h('span', { class: 'price' }, money(p.price, s)),
-        p.old > p.price ? h('span', { class: 'old' }, money(p.old, s)) : null
-      ),
-      h('button', { class: 'sm', style: 'width:100%;margin-top:8px' }, '+ Add to Cart')
-    )
-  );
-}
+function openBudgetPlannerTool() {
+  const budgetInp = h('input', { type: 'number', placeholder: 'Enter your budget in PKR (e.g. 1000)', value: '1000' });
+  const resultBox = h('div', { style: 'margin-top:10px' });
 
-function addCart(p) {
-  const found = cart.find(x => x.id === p.id);
-  found ? found.qty++ : cart.push({ id: p.id, qty: 1 });
-  ls.set('bazaar_cart', cart);
-  toast('Added to cart 🛒');
-  render();
-}
-
-function pageCart() {
-  const byShop = {};
-  cart.forEach(c => {
-    const p = prod(c.id);
-    if (p) (byShop[p.shop] = byShop[p.shop] || []).push({ ...c, p });
-  });
-  const keys = Object.keys(byShop);
-  if (!keys.length) return h('div', { class: 'box mu', style: 'text-align:center;padding:30px' }, '🛒 Your cart is empty.');
-
-  return h('div', {}, keys.map(sid => {
-    const s = shop(sid);
-    const items = byShop[sid];
-    const total = items.reduce((a, i) => a + i.p.price * i.qty, 0);
-    return h('div', { class: 'box' },
-      h('h3', { style: 'margin:0 0 8px' }, s?.name || 'Shop'),
-      items.map(i => h('div', { class: 'row sp', style: 'padding:5px 0' },
-        h('span', {}, i.p.name + ' (' + money(i.p.price, s) + ')'),
-        h('div', { class: 'row' },
-          h('button', { class: 'g sm', onclick: () => { i.qty > 1 ? i.qty-- : cart = cart.filter(x => x.id !== i.id); ls.set('bazaar_cart', cart); render(); } }, '−'),
-          h('b', {}, i.qty),
-          h('button', { class: 'g sm', onclick: () => { i.qty++; ls.set('bazaar_cart', cart); render(); } }, '+')
+  const calculate = () => {
+    const b = +budgetInp.value || 0;
+    if (b <= 0) return toast('Enter a valid budget amount');
+    const plan = buildBudgetMenu(b);
+    if (!plan.items.length) {
+      resultBox.replaceChildren(
+        h('div', { class: 'box mu', style: 'text-align:center' },
+          'No registered items found within Rs ' + b + ' yet. Ask local shops to register or increase your budget!'
         )
-      )),
-      h('button', { style: 'width:100%;margin-top:10px', onclick: () => checkout(s, items, total) }, 'Order on WhatsApp (' + money(total, s) + ') →')
+      );
+      return;
+    }
+    resultBox.replaceChildren(
+      h('div', { class: 'box', style: 'border-color:var(--ac)' },
+        h('div', { class: 'row sp' },
+          h('b', {}, '🍽️ Smart Combo (' + plan.items.length + ' items)'),
+          h('span', { class: 'tag' }, 'Remaining: Rs ' + plan.remaining)
+        ),
+        plan.items.map(i => h('div', { class: 'row sp', style: 'padding:6px 0;border-bottom:1px solid var(--bd)' },
+          h('span', {}, i.name + ' (' + (shop(i.shop)?.name || 'Shop') + ')'),
+          h('b', { class: 'price' }, 'Rs ' + i.price)
+        )),
+        h('div', { class: 'row sp', style: 'margin-top:8px' },
+          h('b', {}, 'Total Menu Cost: Rs ' + plan.total),
+          h('button', {
+            class: 'sm',
+            onclick: () => {
+              plan.items.forEach(i => addCart(i));
+              m.remove();
+              go('cart');
+            }
+          }, 'Add All to Cart 🛒')
+        )
+      )
     );
-  }));
-}
+  };
 
-function checkout(s, items, sub) {
-  if (!me) return openAuthModal(false);
-  const fee = +(s?.fee || 0);
-  const total = sub + fee;
-  const nm = h('input', { placeholder: 'Your full name', value: me?.name || '' });
-  const ad = h('textarea', { placeholder: 'Delivery address & phone number', rows: 2 });
   const m = modal(
-    h('h3', { style: 'margin:0 0 6px' }, 'Checkout – ' + (s?.name || '')),
-    h('div', { class: 'price', style: 'margin-bottom:8px' }, 'Total: ' + money(total, s)),
-    nm,
-    ad,
-    h('div', { class: 'row', style: 'margin-top:10px' },
-      h('button', { class: 'g', onclick: () => m.remove() }, 'Cancel'),
+    h('h3', { style: 'margin:0 0 4px' }, '💰 AI Budget Menu Planner'),
+    h('p', { class: 'mu' }, 'Enter your total budget and Bazaar AI will build the best full meal combo for you.'),
+    budgetInp,
+    h('button', { style: 'width:100%;margin-top:6px', onclick: calculate }, 'Generate Best Menu ✨'),
+    resultBox
+  );
+  calculate();
+}
+
+function openMoodAiTool() {
+  const moodBox = h('div', { style: 'margin-top:10px' });
+  const selectMood = (label, key) => {
+    const picks = getMoodRecommendations(key);
+    moodBox.replaceChildren(
+      h('div', { class: 'box' },
+        h('b', {}, '🎭 Curated for ' + label),
+        picks.length
+          ? picks.map(p => h('div', { class: 'row sp', style: 'padding:7px 0;border-bottom:1px solid var(--bd)' },
+              h('div', {}, h('b', {}, p.name), h('div', { class: 'mu' }, shop(p.shop)?.name || '')),
+              h('button', { class: 'sm', onclick: () => { addCart(p); m.remove(); } }, '+ ' + money(p.price))
+            ))
+          : h('p', { class: 'mu', style: 'margin-top:6px' }, 'No items registered yet for this mood—check back once local kitchens publish menus!')
+      )
+    );
+  };
+
+  const m = modal(
+    h('h3', { style: 'margin:0 0 4px' }, '🎭 AI Mood & Craving Detector'),
+    h('p', { class: 'mu' }, 'Tap how you feel right now—AI matches food & items to boost your mood.'),
+    h('div', { class: 'chips' },
+      [
+        ['😋 Hungry', 'hungry'],
+        ['🌧️ Rainy & Cozy', 'rainy'],
+        ['😔 Need Comfort', 'sad'],
+        ['🔥 Spicy Craving', 'spicy'],
+        ['💪 Healthy & Fit', 'healthy'],
+        ['🥳 Celebration', 'celebrate']
+      ].map(([lbl, key]) => h('button', { class: 'chip', onclick: () => selectMood(lbl, key) }, lbl))
+    ),
+    moodBox
+  );
+}
+
+function openSellerToolsModal(toolType) {
+  if (toolType === 'copywriter') {
+    const dish = h('input', { placeholder: 'Item name (e.g. Chicken Zinger Burger)' });
+    const out = h('div', { class: 'box mu', style: 'margin-top:8px' }, 'Enter a dish name to generate a mouth-watering description.');
+    modal(
+      h('h3', { style: 'margin:0 0 4px' }, '✨ AI Seller Menu Copywriter'),
+      h('p', { class: 'mu' }, 'Generate high-converting food & product descriptions in 1 tap.'),
+      dish,
       h('button', {
+        style: 'width:100%;margin-top:6px',
         onclick: () => {
-          if (!nm.value.trim() || !ad.value.trim()) return toast('Enter name and delivery address');
-          const id = uid();
-          D.orders.push({
-            id,
-            shop: s.id,
-            by: me.id,
-            buyer: nm.value.trim(),
-            addr: ad.value.trim(),
-            items: items.map(i => ({ n: i.p.name, q: i.qty })),
-            total,
-            status: 'Pending',
-            at: Date.now()
-          });
-          saveD();
-          cart = cart.filter(c => !items.find(i => i.id === c.id));
-          ls.set('bazaar_cart', cart);
-          m.remove();
-          const msg = '🛒 New Bazaar Order #' + id.slice(0, 5).toUpperCase() + '\n' +
-            items.map(i => i.qty + 'x ' + i.p.name).join('\n') +
-            '\nTotal: ' + money(total, s) + '\nName: ' + nm.value + '\nAddress: ' + ad.value +
-            (loc ? '\n📍 https://maps.google.com/?q=' + loc.lat + ',' + loc.lng : '');
-          window.open('https://wa.me/' + String(s.wa || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank');
-          go('orders');
+          if (!dish.value.trim()) return toast('Enter an item name');
+          out.textContent = `🔥 Freshly prepared ${dish.value.trim()} crafted with signature spices, premium ingredients, and piping-hot doorstep delivery! Order now on Bazaar.`;
         }
-      }, 'Confirm & Send WhatsApp 💬')
-    )
-  );
+      }, 'Generate Description'),
+      out
+    );
+  } else {
+    const cost = h('input', { type: 'number', placeholder: 'Making Cost (PKR)', value: '250' });
+    const sell = h('input', { type: 'number', placeholder: 'Selling Price (PKR)', value: '450' });
+    const res = h('div', { class: 'box', style: 'margin-top:8px;font-weight:700' }, 'Net Profit: Rs 200 (44% margin)');
+    const calc = () => {
+      const c = +cost.value || 0, s = +sell.value || 0;
+      const profit = s - c;
+      const margin = s > 0 ? Math.round((profit / s) * 100) : 0;
+      res.textContent = `Net Profit: Rs ${profit} (${margin}% profit margin)`;
+    };
+    cost.oninput = calc;
+    sell.oninput = calc;
+    modal(
+      h('h3', { style: 'margin:0 0 4px' }, '📊 Seller Profit & Margin Optimizer'),
+      h('p', { class: 'mu' }, 'Calculate exact dish profit & ideal discount pricing.'),
+      h('label', {}, 'Item Cost (PKR)'), cost,
+      h('label', {}, 'Selling Price (PKR)'), sell,
+      res
+    );
+  }
 }
 
-function pageOrders() {
-  const list = D.orders.filter(o => !me || o.by === me.id || admin).slice().reverse();
-  if (!list.length) return h('div', { class: 'box mu', style: 'text-align:center;padding:30px' }, '📦 No orders placed yet.');
-  return h('div', {},
-    h('div', { class: 'h' }, '📦 Your Orders'),
-    list.map(o => h('div', { class: 'box' },
-      h('div', { class: 'row sp' },
-        h('b', {}, '#' + o.id.slice(0, 5).toUpperCase() + ' · ' + (shop(o.shop)?.name || '')),
-        h('span', { class: 'pill', style: 'background:' + (STAT[o.status] || '#4f46e5') }, o.status)
-      ),
-      h('div', { class: 'mu', style: 'margin:4px 0' }, o.items.map(i => i.q + '× ' + i.n).join(', ')),
-      h('div', { class: 'price' }, money(o.total, shop(o.shop)))
-    ))
-  );
-}
-
-// ==================== PLUGINS & TOOLS (EXCLUSIVELY IN SIDEBAR DRAWER) ====================
 function pagePlugins() {
-  const freeTools = [
-    ['🧮 Bill & Tip Splitter', 'Split restaurant bills & delivery fees instantly.', () => toast('🧮 Bill Splitter ready!')],
-    ['⚖️ Unit & Calorie Converter', 'Convert grams, kg, ml & meal portions.', () => toast('⚖️ Converter active!')],
-    ['📍 GPS Distance Radar', 'Measure exact distance to local shops.', () => requestDeviceLocation()]
+  const buyerFree = [
+    ['💰 AI Budget Menu Planner', 'Decide your complete meal combo inside any budget.', openBudgetPlannerTool],
+    ['🎭 Mood & Craving Food Matcher', 'AI suggests food & items based on how you feel.', openMoodAiTool],
+    ['🗺️ Live GPS Shop Radar', 'Pin exact map location for nearest registered shops.', () => showInteractiveMapModal(loc?.lat, loc?.lng)]
   ];
-  const paidPlugins = [
-    ['🤖 AI Mood & Craving Engine Pro', 'Deep personalized meal & restaurant matching.'],
-    ['📸 Vision AI Menu & Receipt Scanner', 'Scan paper menus or payment screenshots automatically.'],
-    ['✨ AI Merchant Copywriter & SEO', 'Auto-write high-converting shop & dish descriptions.'],
-    ['📊 Live Profit & Analytics Suite', 'Real-time revenue charts & customer retention insights.']
+  const sellerPro = [
+    ['✨ AI Menu & Promo Copywriter', 'Auto-write mouth-watering dish & shop descriptions.', () => openSellerToolsModal('copywriter')],
+    ['📊 Seller Profit & Margin Calculator', 'Optimize dish pricing, discounts & delivery fees.', () => openSellerToolsModal('margin')],
+    ['📸 Vision AI Menu Digitizer', 'Scan paper menus & payment screenshots automatically.', () => toast('📸 Vision AI Scanner ready!')],
+    ['🚀 WhatsApp Broadcast & Deal Booster', 'Promote flash deals directly to local buyers.', () => toast('🚀 Deal Booster active!')]
   ];
 
   return h('div', {},
-    h('div', { class: 'h' }, '🧰 Standard Free Tools'),
-    freeTools.map(([title, desc, fn]) =>
+    h('div', { class: 'h' }, '🛍️ Buyer Smart Tools (Free)'),
+    buyerFree.map(([title, desc, fn]) =>
       h('div', { class: 'box row sp' },
         h('div', { style: 'flex:1' }, h('b', {}, title), h('div', { class: 'mu' }, desc)),
         h('button', { class: 'g sm', onclick: fn }, 'Open')
       )
     ),
     h('div', { class: 'row sp' },
-      h('div', { class: 'h' }, '💎 Pro AI Plugins'),
+      h('div', { class: 'h' }, '🏪 Seller & Pro AI Plugins'),
       !unlocked ? h('button', { class: 'sm', onclick: openPluginPayModal }, 'Unlock All (Rs ' + PRICE + ')') : h('span', { class: 'tag' }, '✅ UNLOCKED')
     ),
-    paidPlugins.map(([title, desc]) =>
+    sellerPro.map(([title, desc, fn]) =>
       h('div', { class: 'box row sp' },
         h('div', { style: 'flex:1' }, h('b', {}, title), h('div', { class: 'mu' }, desc)),
         unlocked
-          ? h('button', { class: 'ok sm', onclick: () => toast(title + ' launched!') }, 'Launch')
+          ? h('button', { class: 'ok sm', onclick: fn }, 'Launch')
           : h('button', { class: 'g sm', onclick: openPluginPayModal }, '🔒 Rs ' + PRICE)
       )
     )
@@ -1040,11 +1211,15 @@ function pagePlugins() {
 function openPluginPayModal() {
   const tx = h('input', { placeholder: 'JazzCash Transaction ID (TID)' });
   let proof = '';
-  const pf = h('input', {
-    type: 'file',
-    accept: 'image/*',
-    onchange: e => e.target.files[0] && readImg(e.target.files[0], 600, d => { proof = d; toast('Screenshot attached ✅'); })
-  });
+  const pfBtn = h('button', {
+    class: 'g',
+    style: 'width:100%',
+    onclick: () => openGalleryPicker(600, d => {
+      proof = d;
+      pfBtn.textContent = '🖼️ Payment Screenshot Attached ✅';
+      toast('Screenshot attached ✅');
+    })
+  }, '🖼️ Upload Payment Screenshot');
 
   const m = modal(
     h('h3', { style: 'margin:0 0 6px' }, '💎 Unlock Lifetime Pro AI & Plugins'),
@@ -1054,7 +1229,7 @@ function openPluginPayModal() {
       h('button', { class: 'g sm', onclick: () => { navigator.clipboard?.writeText(JAZZ); toast('Number copied'); } }, 'Copy')
     ),
     tx,
-    pf,
+    pfBtn,
     h('button', {
       style: 'width:100%;margin-top:8px',
       onclick: () => {
@@ -1092,8 +1267,8 @@ function pageMine() {
     let sLat = loc?.lat ?? null, sLng = loc?.lng ?? null;
     const locBtn = h('button', {
       class: 'g',
-      onclick: () => requestDeviceLocation(l => { sLat = l.lat; sLng = l.lng; locBtn.textContent = '📍 Shop GPS Saved ✓'; })
-    }, sLat != null ? '📍 Using Current GPS ✓' : '📍 Pin Shop Location');
+      onclick: () => showInteractiveMapModal(sLat, sLng, l => { sLat = l.lat; sLng = l.lng; locBtn.textContent = '📍 Map Location Pinned (' + l.name + ') ✓'; })
+    }, sLat != null ? '📍 Using Map GPS (' + (loc?.name || 'Pinned') + ') ✓' : '🗺️ Pin Shop on Map');
 
     wrap.append(h('div', { class: 'box' },
       h('h3', { style: 'margin:0 0 6px' }, '🚀 Register Your Shop'),
@@ -1151,15 +1326,19 @@ function pageMine() {
     const pp = h('input', { placeholder: 'Price (PKR)', type: 'number' });
     const po = h('input', { placeholder: 'Old Price (optional, for % OFF)', type: 'number' });
     let pImg = '';
-    const pi = h('input', {
-      type: 'file',
-      accept: 'image/*',
-      onchange: e => e.target.files[0] && readImg(e.target.files[0], 480, d => { pImg = d; toast('Photo attached 📸'); })
-    });
+    const photoBtn = h('button', {
+      class: 'g',
+      style: 'width:100%',
+      onclick: () => openGalleryPicker(480, d => {
+        pImg = d;
+        photoBtn.textContent = '📸 Dish Photo Selected ✓';
+        toast('Photo ready 📸');
+      })
+    }, '🖼️ Choose Dish Photo from Gallery');
 
     wrap.append(h('div', { class: 'box' },
       h('h3', { style: 'margin:0 0 8px' }, (s.emoji || '🏪') + ' ' + s.name + ' (Live)'),
-      pn, pp, po, pi,
+      pn, pp, po, photoBtn,
       h('button', {
         style: 'width:100%;margin-top:8px',
         onclick: () => {
@@ -1236,8 +1415,7 @@ function renderSidebar() {
         h('button', { class: 'drawer-item' + (view === 'orders' ? ' on' : ''), onclick: () => go('orders') }, '📦  Track My Orders'),
         h('button', { class: 'drawer-item' + (view === 'mine' ? ' on' : ''), onclick: () => go('mine') }, '🏪  Merchant & Owner Panel'),
         h('hr', { style: 'border:0;border-top:1px solid var(--bd);margin:10px 0' }),
-        h('button', { class: 'drawer-item', onclick: () => { drawerOpen = false; renderSidebar(); requestDeviceLocation(); } }, '📍  Turn On Location'),
-        h('button', { class: 'drawer-item', onclick: () => { drawerOpen = false; renderSidebar(); triggerNativeMicAndGallery(); } }, '🎙️  Allow Mic & 🖼️ Gallery'),
+        h('button', { class: 'drawer-item', onclick: () => { drawerOpen = false; renderSidebar(); requestDeviceLocation(null, true); } }, '📍  Location Permissions & Map'),
         !unlocked ? h('button', {
           class: 'drawer-item',
           style: 'color:var(--ac)',
@@ -1249,6 +1427,14 @@ function renderSidebar() {
 }
 
 // ==================== MAIN RENDER & HARDWARE BACK BUTTON ====================
+const NAV_ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>',
+  favs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+  orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a1 1 0 0 0 1 1h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>',
+  mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>'
+};
+
 function render() {
   renderSidebar();
   const app = document.getElementById('app');
@@ -1266,11 +1452,13 @@ function render() {
 
   const cartCount = cart.reduce((a, c) => a + c.qty, 0);
   document.getElementById('nav').replaceChildren(
-    ...[['home', '🏠', 'Home'], ['favs', '💜', 'Saved'], ['cart', '🛒', 'Cart'], ['orders', '📦', 'Orders'], ['mine', '🏪', 'My Shop']].map(([v, ic, lb]) =>
-      h('button', { class: view === v ? 'on' : '', onclick: () => go(v) },
-        h('b', {}, ic), lb, v === 'cart' && cartCount ? h('i', {}, cartCount) : null
-      )
-    )
+    ...[['home', 'Home'], ['favs', 'Saved'], ['cart', 'Cart'], ['orders', 'Orders'], ['mine', 'My Shop']].map(([v, lb]) => {
+      const iconWrap = h('span', { style: 'display:grid;place-items:center' });
+      iconWrap.innerHTML = NAV_ICONS[v];
+      return h('button', { class: view === v ? 'on' : '', onclick: () => go(v) },
+        iconWrap, lb, v === 'cart' && cartCount ? h('i', {}, cartCount) : null
+      );
+    })
   );
 
   document.getElementById('locb').textContent = loc ? '📍 ' + loc.name : '📍 Location';
@@ -1278,18 +1466,9 @@ function render() {
 }
 
 document.getElementById('menuBtn').onclick = () => { drawerOpen = !drawerOpen; renderSidebar(); };
-document.getElementById('notifBtn').onclick = () => { ls.set('bazaar_notif_asked', false); promptStartupNotifications(); };
-document.getElementById('locb').onclick = () => requestDeviceLocation();
+document.getElementById('locb').onclick = () => requestDeviceLocation(null, true);
 document.getElementById('voiceBtn').onclick = startVoiceSearch;
 document.getElementById('q').oninput = e => { q = e.target.value.trim().toLowerCase(); if (view !== 'home') view = 'home'; render(); };
-document.getElementById('th').onclick = () => {
-  const root = document.documentElement;
-  const isDark = root.dataset.theme === 'dark' || (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const next = isDark ? 'light' : 'dark';
-  root.dataset.theme = next;
-  ls.set('bazaar_theme_override', next);
-  toast(next === 'dark' ? '🌙 Dark theme' : '☀️ Light theme');
-};
 document.getElementById('lg').onclick = () => {
   if (!me) return openAuthModal(false);
   const m = modal(
@@ -1322,10 +1501,12 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
 
 render();
 
+// Startup sequence: Notification prompt immediately when app opens, then Login/Location
+promptStartupNotifications();
 if (!me) {
-  setTimeout(() => openAuthModal(true), 250);
-} else {
-  promptStartupNotifications();
+  setTimeout(() => openAuthModal(true), 400);
+} else if (locPref !== 'never' && !loc) {
+  setTimeout(() => requestDeviceLocation(null, false), 500);
 }
 </script>
 </body>
