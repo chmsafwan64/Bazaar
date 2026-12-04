@@ -237,7 +237,7 @@ nav i { position: absolute; top: 0; right: 24%; background: linear-gradient(135d
 .drawer-item { width: 100%; justify-content: flex-start; background: transparent; box-shadow: none; color: var(--tx); padding: 11px 12px; border-radius: 14px; margin-bottom: 4px; font-weight: 600; }
 .drawer-item:hover, .drawer-item.on { background: var(--ac2-soft); color: var(--ac); }
 
-/* Flagship Social Auth Modal (TikTok / Google / Facebook style) */
+/* Flagship Social Auth Modal */
 .auth-hero {
   background: linear-gradient(135deg, #2e1065, #4338ca 52%, #e11d48);
   margin: -18px -18px 16px -18px;
@@ -336,13 +336,11 @@ const modal = (...k) => {
   return m;
 };
 
-// Constants & Owner Details
 const PRICE = 599;
 const JAZZ = '03093214855';
 const OWNER_KEYS = ['03093214855', 'owner@bazaar.app', '0309'];
 const STAT = { Pending: '#f59e0b', Preparing: '#4f46e5', Delivered: '#10b981', Cancelled: '#e11d48' };
 
-// Pre-launch clean database (0 shops pre-loaded until real merchants register)
 let D = ls.get('bazaar_db', {
   shops: [],
   products: [],
@@ -365,7 +363,7 @@ let me = ls.get('bazaar_user', null);
 let admin = ls.get('bazaar_admin', false);
 let unlocked = ls.get('bazaar_plugins_unlocked', false);
 let loc = ls.get('bazaar_loc', null);
-let locPref = ls.get('bazaar_loc_pref', 'ask'); // 'always' | 'ask' | 'never'
+let locPref = ls.get('bazaar_loc_pref', 'ask');
 let cart = ls.get('bazaar_cart', []);
 let favs = ls.get('bazaar_favs', []);
 let view = 'home';
@@ -423,7 +421,6 @@ function go(v, id) {
   window.scrollTo(0, 0);
 }
 
-// ==================== STARTUP NOTIFICATION PERMISSION ====================
 function promptStartupNotifications() {
   if (!('Notification' in window)) return;
   if (Notification.permission === 'default') {
@@ -446,7 +443,6 @@ function promptStartupNotifications() {
   }
 }
 
-// ==================== BACKEND / ON-DEMAND MIC & GALLERY PERMISSIONS ====================
 async function ensureMicPermission(onReady) {
   try {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -486,7 +482,6 @@ function openGalleryPicker(maxWidth, onDataUrl) {
   input.click();
 }
 
-// ==================== PRECISE GPS & INTERACTIVE MAP LOCATION ====================
 async function reverseGeocode(lat, lng) {
   try {
     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
@@ -532,9 +527,7 @@ function showInteractiveMapModal(initialLat, initialLng, cb) {
           if (!navigator.geolocation) return toast('GPS unavailable');
           statusEl.textContent = '🛰️ Acquiring high-accuracy GPS fix…';
           navigator.geolocation.getCurrentPosition(
-            async pos => {
-              resolvedName = await updatePin(pos.coords.latitude, pos.coords.longitude);
-            },
+            async pos => { resolvedName = await updatePin(pos.coords.latitude, pos.coords.longitude); },
             () => toast('Could not get GPS signal — check device location'),
             { enableHighAccuracy: true, timeout: 10000 }
           );
@@ -579,46 +572,19 @@ function requestDeviceLocation(cb, forcePrompt) {
     );
   };
 
-  if (!forcePrompt && locPref === 'always') {
-    return runGps();
-  }
+  if (!forcePrompt && locPref === 'always') return runGps();
 
-  // Native-style Android/iOS permission dialog: While using app / Only this time / Never
   const m = modal(
     h('h3', { style: 'margin:0 0 6px' }, '📍 Allow Bazaar to access this device’s precise location?'),
     h('p', { class: 'mu' }, 'Used to automatically locate you on the map and show registered shops nearest to you.'),
     h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:12px' },
-      h('button', {
-        onclick: () => {
-          locPref = 'always';
-          ls.set('bazaar_loc_pref', 'always');
-          m.remove();
-          runGps();
-        }
-      }, 'While using the app'),
-      h('button', {
-        class: 'g',
-        onclick: () => {
-          locPref = 'ask';
-          ls.set('bazaar_loc_pref', 'ask');
-          m.remove();
-          runGps();
-        }
-      }, 'Only this time'),
-      h('button', {
-        class: 'g',
-        onclick: () => {
-          locPref = 'never';
-          ls.set('bazaar_loc_pref', 'never');
-          m.remove();
-          toast('Location access denied');
-        }
-      }, 'Never')
+      h('button', { onclick: () => { locPref = 'always'; ls.set('bazaar_loc_pref', 'always'); m.remove(); runGps(); } }, 'While using the app'),
+      h('button', { class: 'g', onclick: () => { locPref = 'ask'; ls.set('bazaar_loc_pref', 'ask'); m.remove(); runGps(); } }, 'Only this time'),
+      h('button', { class: 'g', onclick: () => { locPref = 'never'; ls.set('bazaar_loc_pref', 'never'); m.remove(); toast('Location access denied'); } }, 'Never')
     )
   );
 }
 
-// ==================== MULTI-METHOD AUTH (GOOGLE, FACEBOOK, PHONE OTP, EMAIL) ====================
 function completeLogin(userObj) {
   me = userObj;
   ls.set('bazaar_user', me);
@@ -632,13 +598,11 @@ function completeLogin(userObj) {
     toast('✅ Signed in as ' + (me.name || me.email || me.phone));
   }
   render();
-  if (locPref !== 'never' && !loc) {
-    setTimeout(() => requestDeviceLocation(null, false), 350);
-  }
+  if (locPref !== 'never' && !loc) setTimeout(() => requestDeviceLocation(null, false), 350);
 }
 
 function openAuthModal(isStartup) {
-  let mode = 'phone'; // 'phone' | 'email'
+  let mode = 'phone';
   const box = h('div', {});
 
   const renderAuthContent = () => {
@@ -651,83 +615,38 @@ function openAuthModal(isStartup) {
 
     box.replaceChildren(
       h('div', { class: 'auth-hero' },
-        h('div', { class: 'logo-mark', style: 'margin:0 auto 10px;width:48px;height:48px;border-radius:16px' },
-          h('span', { style: 'font-size:24px' }, '🛍️')
-        ),
+        h('div', { class: 'logo-mark', style: 'margin:0 auto 10px;width:48px;height:48px;border-radius:16px' }, h('span', { style: 'font-size:24px' }, '🛍️')),
         h('h2', { style: 'margin:0;font-size:21px;font-weight:800' }, isStartup ? 'Sign in to Bazaar' : 'Welcome Back'),
         h('div', { style: 'font-size:12.5px;opacity:.9;margin-top:4px' }, 'Order local food, unlock AI tools & manage your shop')
       ),
-
-      // Social Login Buttons (Google, Facebook, TikTok-style quick login)
-      h('button', {
-        class: 'social-btn google',
-        onclick: () => { m.remove(); completeLogin({ id: 'g_' + uid(), name: 'Google Member', email: 'member@gmail.com', provider: 'Google' }); }
-      },
-        h('span', { style: 'font-weight:900;color:#ea4335;font-size:16px' }, 'G'),
-        'Continue with Google'
-      ),
-      h('button', {
-        class: 'social-btn facebook',
-        onclick: () => { m.remove(); completeLogin({ id: 'fb_' + uid(), name: 'Facebook Member', email: 'member@facebook.com', provider: 'Facebook' }); }
-      },
-        h('span', { style: 'font-weight:900;font-size:16px' }, 'f'),
-        'Continue with Facebook'
-      ),
-      h('button', {
-        class: 'social-btn tiktok',
-        onclick: () => { m.remove(); completeLogin({ id: 'tt_' + uid(), name: 'Creator Account', email: 'creator@bazaar.app', provider: 'QuickPass' }); }
-      },
-        h('span', { style: 'font-size:15px' }, '⚡'),
-        'One-Tap Instant Pass'
-      ),
-
+      h('button', { class: 'social-btn google', onclick: () => { m.remove(); completeLogin({ id: 'g_' + uid(), name: 'Google Member', email: 'member@gmail.com', provider: 'Google' }); } }, h('span', { style: 'font-weight:900;color:#ea4335;font-size:16px' }, 'G'), 'Continue with Google'),
+      h('button', { class: 'social-btn facebook', onclick: () => { m.remove(); completeLogin({ id: 'fb_' + uid(), name: 'Facebook Member', email: 'member@facebook.com', provider: 'Facebook' }); } }, h('span', { style: 'font-weight:900;font-size:16px' }, 'f'), 'Continue with Facebook'),
+      h('button', { class: 'social-btn tiktok', onclick: () => { m.remove(); completeLogin({ id: 'tt_' + uid(), name: 'Creator Account', email: 'creator@bazaar.app', provider: 'QuickPass' }); } }, h('span', { style: 'font-size:15px' }, '⚡'), 'One-Tap Instant Pass'),
       h('div', { class: 'divider' }, 'OR CONTINUE WITH'),
-
       h('div', { class: 'auth-tabs' },
         h('button', { class: 'auth-tab' + (mode === 'phone' ? ' on' : ''), onclick: () => { mode = 'phone'; renderAuthContent(); } }, '📱 Phone OTP'),
         h('button', { class: 'auth-tab' + (mode === 'email' ? ' on' : ''), onclick: () => { mode = 'email'; renderAuthContent(); } }, '✉️ Email / Owner')
       ),
-
       mode === 'phone'
-        ? h('div', {},
-            ph,
-            otp,
-            h('button', {
-              style: 'width:100%;margin-top:6px;padding:13px',
-              onclick: () => {
-                const clean = ph.value.replace(/\D/g, '');
-                if (clean.length < 10) return toast('Enter a valid 11-digit phone number');
-                if (!otpSent) {
-                  otpSent = true;
-                  otp.style.display = 'block';
-                  otp.value = '482910';
-                  toast('📲 SMS verification code sent!');
-                } else {
-                  m.remove();
-                  completeLogin({ id: 'ph_' + clean, name: 'Member ' + clean.slice(-4), phone: clean, provider: 'Phone' });
-                }
-              }
-            }, 'Send Code & Continue →')
-          )
-        : h('div', {},
-            em,
-            pw,
-            h('button', {
-              style: 'width:100%;margin-top:6px;padding:13px',
-              onclick: () => {
-                if (!em.value.includes('@') || pw.value.length < 4) return toast('Enter valid email & password');
-                m.remove();
-                completeLogin({ id: 'em_' + em.value.toLowerCase(), name: em.value.split('@')[0], email: em.value.trim(), provider: 'Email' });
-              }
-            }, 'Log In / Sign Up →')
-          ),
-
+        ? h('div', {}, ph, otp, h('button', {
+            style: 'width:100%;margin-top:6px;padding:13px',
+            onclick: () => {
+              const clean = ph.value.replace(/\D/g, '');
+              if (clean.length < 10) return toast('Enter a valid 11-digit phone number');
+              if (!otpSent) { otpSent = true; otp.style.display = 'block'; otp.value = '482910'; toast('📲 SMS verification code sent!'); }
+              else { m.remove(); completeLogin({ id: 'ph_' + clean, name: 'Member ' + clean.slice(-4), phone: clean, provider: 'Phone' }); }
+            }
+          }, 'Send Code & Continue →'))
+        : h('div', {}, em, pw, h('button', {
+            style: 'width:100%;margin-top:6px;padding:13px',
+            onclick: () => {
+              if (!em.value.includes('@') || pw.value.length < 4) return toast('Enter valid email & password');
+              m.remove();
+              completeLogin({ id: 'em_' + em.value.toLowerCase(), name: em.value.split('@')[0], email: em.value.trim(), provider: 'Email' });
+            }
+          }, 'Log In / Sign Up →')),
       h('div', { style: 'text-align:center;margin-top:12px' },
-        h('button', {
-          class: 'g sm',
-          style: 'border:0;background:transparent;color:var(--mu)',
-          onclick: () => { m.remove(); if (locPref !== 'never' && !loc) requestDeviceLocation(null, false); }
-        }, 'Continue as Guest →')
+        h('button', { class: 'g sm', style: 'border:0;background:transparent;color:var(--mu)', onclick: () => { m.remove(); if (locPref !== 'never' && !loc) requestDeviceLocation(null, false); } }, 'Continue as Guest →')
       )
     );
   };
@@ -736,7 +655,6 @@ function openAuthModal(isStartup) {
   renderAuthContent();
 }
 
-// ==================== MOOD ENGINE & ALWAYS-ON HOMEPAGE BAZAAR AI BOT ====================
 const MOOD_KEYWORDS = {
   hungry: ['biryani', 'burger', 'pizza', 'karahi', 'rice', 'chicken', 'meal', 'combo', 'platter', 'shawarma'],
   rainy: ['pakora', 'chai', 'tea', 'samosa', 'soup', 'coffee', 'fries', 'hot', 'roll'],
@@ -770,19 +688,14 @@ function sendAiPrompt(rawText) {
   aiState = 'Thinking';
   render();
 
-  setTimeout(() => {
-    aiState = 'Searching';
-    render();
-  }, 550);
+  setTimeout(() => { aiState = 'Searching'; render(); }, 550);
 
   setTimeout(() => {
     aiState = 'Talking';
     const low = text.toLowerCase();
     const visibleShops = rows('shops');
-    const visibleProds = rows('products');
     let reply = '';
 
-    // Check if user mentioned a budget number (e.g., "budget 500" or "under 1000")
     const budgetMatch = low.match(/(?:budget|under|for|rs|pkr)\s*(\d{2,6})/);
     if (budgetMatch) {
       const budget = +budgetMatch[1];
@@ -792,23 +705,17 @@ function sendAiPrompt(rawText) {
         : `💰 No items listed under Rs ${budget} yet. Open the Budget Menu Planner in the sidebar menu once shops add items!`;
     } else if (Object.keys(MOOD_KEYWORDS).some(k => low.includes(k)) || low.includes('mood') || low.includes('feel') || low.includes('crav')) {
       const picks = getMoodRecommendations(low);
-      if (picks.length) {
-        reply = '🧠 Mood & Craving Match: Based on your vibe, I recommend ' +
-          picks.map(p => `${p.name} (${money(p.price)})`).join(', ') + '!';
-      } else {
-        reply = '🎭 I detected your mood! As soon as local shops add their dishes, I will match your exact cravings automatically.';
-      }
+      reply = picks.length
+        ? '🧠 Mood & Craving Match: Based on your vibe, I recommend ' + picks.map(p => `${p.name} (${money(p.price)})`).join(', ') + '!'
+        : '🎭 I detected your mood! As soon as local shops add their dishes, I will match your exact cravings automatically.';
     } else if (low.includes('shop') || low.includes('near')) {
-      if (!visibleShops.length) {
-        reply = '🏪 No shops are registered yet! Tap "My Shop" below to be the first merchant on Bazaar.';
-      } else {
+      if (!visibleShops.length) reply = '🏪 No shops are registered yet! Tap "My Shop" below to be the first merchant on Bazaar.';
+      else {
         const sorted = [...visibleShops].sort((a, b) => distKm(a) - distKm(b));
-        reply = '📍 Nearby Registered Shops: ' +
-          sorted.slice(0, 3).map(s => s.name + (distKm(s) < 1e8 ? ' (' + distKm(s).toFixed(1) + ' km)' : '')).join(', ') + '.';
+        reply = '📍 Nearby Registered Shops: ' + sorted.slice(0, 3).map(s => s.name + (distKm(s) < 1e8 ? ' (' + distKm(s).toFixed(1) + ' km)' : '')).join(', ') + '.';
       }
     } else {
-      reply = '🤖 Bazaar AI is monitoring your mood, budget & live location' +
-        (loc ? ' (' + loc.name + ')' : '') + '. Try asking: "Budget 800 menu", "Rainy mood food", or "Nearby shops"!';
+      reply = '🤖 Bazaar AI is monitoring your mood, budget & live location' + (loc ? ' (' + loc.name + ')' : '') + '. Try asking: "Budget 800 menu", "Rainy mood food", or "Nearby shops"!';
     }
 
     aiHistory.push({ role: 'bot', text: reply });
@@ -816,27 +723,21 @@ function sendAiPrompt(rawText) {
     ls.set('bazaar_ai_chat', aiHistory);
     render();
 
-    setTimeout(() => {
-      aiState = 'Monitoring';
-      render();
-    }, 1800);
+    setTimeout(() => { aiState = 'Monitoring'; render(); }, 1800);
   }, 1250);
 }
 
 function renderHomepageAiBot() {
   const inp = h('input', {
-    placeholder: 'Ask Bazaar AI (e.g. "Suggest food for rainy mood" or "Nearby shops")…',
+    placeholder: 'Ask Bazaar AI (e.g. "Suggest food for rainy mood" or "Budget 800")…',
     style: 'margin:0;flex:1',
     onkeydown: e => { if (e.key === 'Enter') sendAiPrompt(inp.value); }
   });
 
-  const statusBadge = aiState === 'Thinking'
-    ? '🧠 Thinking…'
-    : aiState === 'Searching'
-      ? '🔍 Searching shops…'
-      : aiState === 'Talking'
-        ? '🗣️ Talking…'
-        : '🟢 Sentinel Active';
+  const statusBadge = aiState === 'Thinking' ? '🧠 Thinking…'
+    : aiState === 'Searching' ? '🔍 Searching shops…'
+    : aiState === 'Talking' ? '🗣️ Talking…'
+    : '🟢 Sentinel Active';
 
   return h('div', { class: 'ai-home-card' },
     h('div', { class: 'row sp' },
@@ -847,22 +748,16 @@ function renderHomepageAiBot() {
       ),
       h('span', { class: 'tag' }, statusBadge)
     ),
-    h('div', { class: 'ai-log' },
-      aiHistory.map(m => h('div', { class: 'ai-msg ' + m.role }, m.text))
-    ),
+    h('div', { class: 'ai-log' }, aiHistory.map(m => h('div', { class: 'ai-msg ' + m.role }, m.text))),
     h('div', { class: 'chips', style: 'padding:2px 0 6px' },
-      ['😋 Hungry mood', '🌧️ Rainy cravings', '📍 Nearby shops', '🔥 Best deals'].map(chip =>
+      ['😋 Hungry mood', '🌧️ Rainy cravings', '💰 Budget 800 menu', '📍 Nearby shops'].map(chip =>
         h('button', { class: 'chip', onclick: () => sendAiPrompt(chip) }, chip)
       )
     ),
-    h('div', { class: 'row' },
-      inp,
-      h('button', { class: 'sm', onclick: () => sendAiPrompt(inp.value) }, 'Ask AI')
-    )
+    h('div', { class: 'row' }, inp, h('button', { class: 'sm', onclick: () => sendAiPrompt(inp.value) }, 'Ask AI'))
   );
 }
 
-// ==================== ON-DEMAND VOICE SEARCH ====================
 function startVoiceSearch() {
   ensureMicPermission(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -882,21 +777,63 @@ function startVoiceSearch() {
   });
 }
 
-// ==================== HOMEPAGE (AI BOT + OFFERS + NEWS + REGISTERED SHOPS WITH RATINGS) ====================
+function addCart(p) {
+  const c = cart.find(x => x.id === p.id);
+  if (c) c.qty++;
+  else cart.push({ id: p.id, qty: 1 });
+  ls.set('bazaar_cart', cart);
+  toast('🛒 Added ' + p.name + ' to cart');
+  render();
+}
+
+function pcard(p) {
+  const s = shop(p.shop);
+  const f = favs.includes(p.id);
+  const off = p.old > p.price ? Math.round(100 - (p.price / p.old) * 100) : 0;
+  const im = h('div', {
+    class: 'im',
+    style: p.img ? `background-image:url(${p.img})` : `background:${grad(s?.color)}`
+  }, !p.img && (s?.emoji || '🍽️'));
+
+  im.append(
+    off ? h('i', { class: 'badge' }, '-' + off + '%') : null,
+    h('button', {
+      class: 'heart',
+      onclick: e => {
+        e.stopPropagation();
+        favs = f ? favs.filter(x => x !== p.id) : [...favs, p.id];
+        ls.set('bazaar_favs', favs);
+        render();
+      }
+    }, f ? '♥' : '♡')
+  );
+
+  return h('div', { class: 'card', onclick: () => addCart(p) },
+    im,
+    h('div', { class: 'bd' },
+      h('h3', {}, p.name),
+      h('div', { class: 'mu' }, s?.name || ''),
+      h('div', { class: 'row sp', style: 'margin-top:6px' },
+        h('div', {},
+          h('span', { class: 'price' }, money(p.price, s)),
+          p.old > p.price ? h('span', { class: 'old' }, money(p.old, s)) : null
+        ),
+        h('button', { class: 'sm', onclick: e => { e.stopPropagation(); addCart(p); } }, '+ Add')
+      )
+    )
+  );
+}
+
 function pageHome() {
   const wrap = h('div', {});
-
-  // 1. Always-on Homepage Bazaar AI Bot
   wrap.append(renderHomepageAiBot());
 
-  // 2. Category Filter Chips
   wrap.append(h('div', { class: 'chips' },
     [['', '🌐 All'], ['Food', '🍔 Food'], ['Grocery', '🛒 Grocery'], ['Pharmacy', '💊 Pharmacy'], ['Fashion', '👗 Fashion'], ['Services', '🛠️ Services']].map(([v, l]) =>
       h('button', { class: 'chip' + (scat === v ? ' on' : ''), onclick: () => { scat = v; render(); } }, l)
     )
   ));
 
-  // 3. Registered Shops sorted by Location (with Buyer Ratings & Comments)
   const visibleShops = rows('shops')
     .filter(s => (!scat || s.cat === scat) && (!q || (s.name + ' ' + (s.desc || '') + ' ' + (s.cat || '')).toLowerCase().includes(q)))
     .sort((a, b) => (b.promoted ? 1 : 0) - (a.promoted ? 1 : 0) || distKm(a) - distKm(b));
@@ -937,7 +874,6 @@ function pageHome() {
     ));
   }
 
-  // 4. New Offers Carousel
   wrap.append(
     h('div', { class: 'h' }, '🎁 New Offers & Deals'),
     h('div', { class: 'scroll' }, D.offers.map(o =>
@@ -949,7 +885,6 @@ function pageHome() {
     ))
   );
 
-  // 5. Sponsored Ads (Admin income stream)
   if ((D.ads || []).length) {
     wrap.append(
       h('div', { class: 'h' }, '📢 Featured Promotions'),
@@ -963,7 +898,6 @@ function pageHome() {
     );
   }
 
-  // 6. News & Updates
   wrap.append(
     h('div', { class: 'h' }, '📰 Latest News & Updates'),
     h('div', { class: 'box' }, D.news.map(n =>
@@ -980,7 +914,6 @@ function pageHome() {
   return wrap;
 }
 
-// ==================== SHOP PAGE WITH BUYER RATINGS & COMMENTS ====================
 function pageShop() {
   const s = shop(shopId);
   if (!s) return h('div', { class: 'box' }, 'Shop not found');
@@ -1034,7 +967,92 @@ function pageShop() {
             who: buyerName.value.trim(),
             text: buyerComment.value.trim(),
             at: Date.now()
-// ==================== BUYER & SELLER PLUGINS AND TOOLS (EXCLUSIVELY IN SIDEBAR) ====================
+          });
+          saveD();
+          toast('⭐ Rating & comment posted!');
+          render();
+        }
+      }, 'Post Rating & Comment')
+    )
+  );
+}
+
+function pageCart() {
+  const byShop = {};
+  cart.forEach(c => {
+    const p = prod(c.id);
+    if (p) (byShop[p.shop] = byShop[p.shop] || []).push({ ...c, p });
+  });
+  const shopIds = Object.keys(byShop);
+  if (!shopIds.length) {
+    return h('div', { class: 'box mu', style: 'text-align:center;padding:34px' }, '🛒 Your cart is empty.');
+  }
+  return h('div', {}, shopIds.map(sid => {
+    const s = shop(sid);
+    const items = byShop[sid];
+    const sub = items.reduce((a, b) => a + b.p.price * b.qty, 0);
+    return h('div', { class: 'box' },
+      h('h3', { style: 'margin:0 0 8px' }, s?.name || 'Shop'),
+      items.map(i => h('div', { class: 'row sp', style: 'padding:5px 0;border-bottom:1px solid var(--bd)' },
+        h('span', {}, i.p.name + ' · ' + money(i.p.price, s)),
+        h('div', { class: 'row' },
+          h('button', { class: 'g sm', onclick: () => { i.qty > 1 ? cart.find(x => x.id === i.id).qty-- : cart = cart.filter(x => x.id !== i.id); ls.set('bazaar_cart', cart); render(); } }, '−'),
+          h('b', {}, i.qty),
+          h('button', { class: 'g sm', onclick: () => { cart.find(x => x.id === i.id).qty++; ls.set('bazaar_cart', cart); render(); } }, '+')
+        )
+      )),
+      h('div', { class: 'row sp', style: 'margin-top:10px' },
+        h('b', { class: 'price' }, 'Total: ' + money(sub + (+s?.fee || 0), s)),
+        h('button', {
+          onclick: () => {
+            if (!me) return openAuthModal(false);
+            const oid = uid();
+            const total = sub + (+s?.fee || 0);
+            D.orders.push({
+              id: oid,
+              shop: sid,
+              by: me.id,
+              buyer: me.name || me.phone || 'Buyer',
+              items: items.map(i => ({ n: i.p.name, q: i.qty, p: i.p.price })),
+              total,
+              status: 'Pending',
+              at: Date.now()
+            });
+            saveD();
+            cart = cart.filter(c => !items.find(i => i.id === c.id));
+            ls.set('bazaar_cart', cart);
+            toast('✅ Order #' + oid.slice(0, 5).toUpperCase() + ' placed!');
+            if (s?.wa) {
+              const msg = `🛒 New Bazaar Order #${oid.slice(0, 5).toUpperCase()}\n` +
+                items.map(i => `${i.qty}x ${i.p.name} = ${money(i.p.price * i.qty, s)}`).join('\n') +
+                `\nTotal: ${money(total, s)}` +
+                (loc ? `\n📍 https://maps.google.com/?q=${loc.lat},${loc.lng}` : '');
+              window.open('https://wa.me/' + String(s.wa).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank');
+            }
+            go('orders');
+          }
+        }, 'Order on WhatsApp 💬')
+      )
+    );
+  }));
+}
+
+function pageOrders() {
+  const list = D.orders.filter(o => !me || o.by === me.id || admin).slice().reverse();
+  if (!list.length) return h('div', { class: 'box mu', style: 'text-align:center;padding:34px' }, '📦 No orders yet.');
+  return h('div', {},
+    h('div', { class: 'h' }, '📦 Track Your Orders'),
+    list.map(o => h('div', { class: 'box' },
+      h('div', { class: 'row sp' },
+        h('b', {}, '#' + o.id.slice(0, 5).toUpperCase() + ' · ' + (shop(o.shop)?.name || 'Shop')),
+        h('span', { class: 'pill', style: 'background:' + (STAT[o.status] || '#4f46e5') }, o.status)
+      ),
+      h('div', { class: 'mu', style: 'margin:4px 0' }, o.items.map(i => i.q + '× ' + i.n).join(', ')),
+      h('div', { class: 'price' }, money(o.total, shop(o.shop)))
+    ))
+  );
+}
+
 function buildBudgetMenu(budget) {
   const available = rows('products').filter(p => p.price > 0 && p.price <= budget).sort((a, b) => b.price - a.price);
   const chosen = [];
@@ -1243,7 +1261,6 @@ function openPluginPayModal() {
   );
 }
 
-// ==================== MERCHANT DASHBOARD & OWNER EDITOR AUTHORITY ====================
 function pageMine() {
   if (!me) {
     return h('div', { class: 'box', style: 'text-align:center;padding:26px' },
@@ -1395,7 +1412,6 @@ function renderOwnerAdminPanel() {
   );
 }
 
-// ==================== LEFT SLIDE-OUT SIDEBAR DRAWER ====================
 function renderSidebar() {
   const root = document.getElementById('drawerRoot');
   if (!drawerOpen) { root.replaceChildren(); return; }
@@ -1426,7 +1442,6 @@ function renderSidebar() {
   );
 }
 
-// ==================== MAIN RENDER & HARDWARE BACK BUTTON ====================
 const NAV_ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>',
   favs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
@@ -1481,7 +1496,6 @@ document.getElementById('lg').onclick = () => {
   );
 };
 
-// Back button handling: close modals/drawer -> return to Home -> exit app on root
 window.addEventListener('popstate', () => {
   const m = document.querySelector('.mask');
   if (m) { m.remove(); return; }
@@ -1501,7 +1515,6 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
 
 render();
 
-// Startup sequence: Notification prompt immediately when app opens, then Login/Location
 promptStartupNotifications();
 if (!me) {
   setTimeout(() => openAuthModal(true), 400);
