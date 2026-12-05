@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bazaar — Hyperlocal Marketplace & AI</title>
+  <meta name="description" content="Bazaar — Next-gen hyperlocal food, grocery, pharmacy, and retail delivery platform with embedded Multimodal AI Copilot." />
+  <meta name="theme-color" content="#e11d48" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #faf7fa;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f3edf5;
+      --bg-glass: rgba(255, 255, 255, 0.88);
+      --text: #18102b;
+      --text-muted: #5d5370;
+      --border: rgba(24, 16, 43, 0.1);
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --primary-soft: rgba(225, 29, 72, 0.1);
+      --secondary: #4f46e5;
+      --secondary-soft: rgba(79, 70, 229, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --shadow-sm: 0 2px 10px rgba(24, 16, 43, 0.05);
+      --shadow-md: 0 10px 30px rgba(24, 16, 43, 0.08);
+      --shadow-lg: 0 20px 50px rgba(24, 16, 43, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0719;
+        --bg-elevated: rgba(24, 17, 48, 0.88);
+        --bg-subtle: rgba(36, 26, 70, 0.72);
+        --bg-glass: rgba(24, 17, 48, 0.88);
+        --text: #f8f5ff;
+        --text-muted: #b2a8c9;
+        --border: rgba(255, 255, 255, 0.11);
+        --primary: #f43f5e;
+        --primary-hover: #fb7185;
+        --primary-soft: rgba(244, 63, 94, 0.16);
+        --secondary: #6366f1;
+        --secondary-soft: rgba(99, 102, 241, 0.18);
+        --success: #34d399;
+        --success-soft: rgba(52, 211, 153, 0.16);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251, 191, 36, 0.16);
+        --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.45);
+        --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.18s var(--ease), background-color 0.22s var(--ease), opacity 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .glass-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.26);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.34);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-secondary { background: var(--secondary-soft); color: var(--secondary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
+    }
+
+    .location-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .location-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Bazaar AI Sentinel Card */
+    .ai-card {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.08), rgba(79, 70, 229, 0.09)), var(--bg-elevated);
+      border: 1px solid rgba(225, 29, 72, 0.22);
+    }
+
+    .ai-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ai-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .ai-orb.thinking::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 15px;
+      border: 2px solid var(--primary);
+      animation: pulseRing 1.2s infinite ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .ai-status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .waveform {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .waveform span {
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--primary);
+      animation: waveBar 0.7s infinite ease-in-out alternate;
+    }
+    .waveform span:nth-child(2) { animation-delay: 0.15s; }
+    .waveform span:nth-child(3) { animation-delay: 0.3s; }
+    .waveform span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes waveBar {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    .ai-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 8px 6px 14px;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .ai-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .ai-chips::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ai-response-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Category Filter Pills */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.25);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Shops Grid */
+    .shops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .shop-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .shop-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .shop-banner {
+      height: 146px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .shop-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 7, 25, 0.72), transparent 55%);
+    }
+
+    .shop-banner-badges {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .shop-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .shop-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    /* Empty State & Skeleton */
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-subtle) 25%, rgba(255,255,255,0.12) 50%, var(--bg-subtle) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 12px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Carousel & News */
+    .promo-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .promo-carousel::-webkit-scrollbar { display: none; }
+
+    .promo-card {
+      min-width: 270px;
+      max-width: 320px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(79, 70, 229, 0.14)), var(--bg-elevated);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 7, 25, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-right: 1px solid var(--border);
+      z-index: 80;
+      transform: translateX(-100%);
+      transition: transform 0.32s var(--ease);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      overflow-y: auto;
+      gap: 16px;
+    }
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .drawer-item:hover {
+      border-color: var(--primary);
+    }
+
+    /* Modals & Bottom Sheets */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 7, 25, 0.62);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    @media (min-width: 640px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 18px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      animation: sheetUp 0.28s var(--ease);
+    }
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 24px;
+      }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 14px;
+      outline: none;
+    }
+    .input-control:focus {
+      border-color: var(--primary);
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .seg-tab {
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .seg-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .social-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    #map-container {
+      width: 100%;
+      height: 290px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      background: var(--bg-subtle);
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+
+    .toast-item {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #18102b;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255,255,255,0.14);
+      animation: sheetUp 0.22s var(--ease);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button class="btn-icon" id="btn-open-drawer" aria-label="Open navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M6 8h12l1.5 11a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="font-display" style="font-size:16px;font-weight:800;line-height:1.1;">Bazaar</div>
+          <div id="user-role-subtitle" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Guest Mode</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="location-pill" id="btn-open-location" aria-label="Set delivery location">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="header-location-text">Set Location</span>
+        </button>
+
+        <button class="btn-icon" id="btn-open-cart" aria-label="Open cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count hidden" id="cart-badge">0</span>
+        </button>
+
+        <button class="btn-icon" id="btn-open-auth" aria-label="Account sign in">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrap" id="main-content">
+
+    <!-- 1. Embedded Bazaar AI Sentinel -->
+    <section class="glass-card ai-card" aria-label="Bazaar AI Copilot">
+      <div class="ai-top">
+        <div class="ai-identity">
+          <div class="ai-orb" id="ai-orb">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2h2a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1l-2 4H9l-2-4H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h2V6a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="14.5" cy="12.5" r="1"/></svg>
+          </div>
+          <div>
+            <div class="font-display" style="font-size:15px;font-weight:800;">Bazaar AI Sentinel</div>
+            <div style="font-size:12px;color:var(--text-muted);">Multimodal Hyperlocal Copilot</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="ai-status-pill" id="btn-toggle-tts" title="Toggle Voice Readout">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span id="tts-label">TTS Off</span>
+          </button>
+          <div class="ai-status-pill" id="ai-state-pill">Ready</div>
+        </div>
+      </div>
+
+      <div class="ai-input-row">
+        <input type="text" id="ai-query-input" placeholder="Ask for cravings, Rs 1000 meal plan, or nearest open shops..." />
+        <button class="btn-icon" id="btn-voice-search" aria-label="Voice search" style="width:36px;height:36px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="btn-primary" id="btn-ai-ask" style="padding:8px 14px;font-size:13px;">Ask AI</button>
+      </div>
+
+      <div class="ai-chips">
+        <button class="chip-btn" data-ai-prompt="Plan a meal under Rs 1000">Meal under Rs 1000</button>
+        <button class="chip-btn" data-ai-prompt="I am feeling rainy and cozy, suggest food">Rainy &amp; Cozy Craving</button>
+        <button class="chip-btn" data-ai-prompt="Show nearest open shops">Nearest Open Shops</button>
+        <button class="chip-btn" data-ai-prompt="Find best discounts nearby">Best Discounts</button>
+      </div>
+
+      <div class="ai-response-box hidden" id="ai-response-box"></div>
+    </section>
+
+    <!-- 2. Category Filter Pills -->
+    <section aria-label="Categories">
+      <div class="cat-bar" id="category-bar">
+        <button class="cat-pill active" data-cat="All">All</button>
+        <button class="cat-pill" data-cat="Food">Food</button>
+        <button class="cat-pill" data-cat="Grocery">Grocery</button>
+        <button class="cat-pill" data-cat="Pharmacy">Pharmacy</button>
+        <button class="cat-pill" data-cat="Fashion">Fashion</button>
+        <button class="cat-pill" data-cat="Services">Services</button>
+      </div>
+    </section>
+
+    <!-- 3. Location-Sorted Registered Shops Grid -->
+    <section aria-label="Registered Shops">
+      <div class="section-head">
+        <div>
+          <h2>Nearby Verified Shops</h2>
+          <div style="font-size:12px;color:var(--text-muted);" id="shops-sort-subtitle">Sorted by distance &amp; sponsored priority</div>
+        </div>
+        <button class="btn-secondary" id="btn-open-register-shop" style="font-size:12.5px;padding:8px 12px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Register Shop
+        </button>
+      </div>
+
+      <div id="shops-container"></div>
+    </section>
+
+    <!-- 4. New Offers & Sponsored Ads Carousel -->
+    <section aria-label="Sponsored Ads and Offers">
+      <div class="section-head">
+        <h2>New Offers &amp; Sponsored Ads</h2>
+      </div>
+      <div class="promo-carousel" id="sponsored-carousel"></div>
+    </section>
+
+    <!-- 5. Platform News Feed -->
+    <section aria-label="Platform News">
+      <div class="section-head">
+        <h2>Bazaar Platform News</h2>
+      </div>
+      <div id="news-feed" style="display:grid;gap:12px;"></div>
+    </section>
+
+  </main>
+
+  <!-- Left Slide-Out Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="side-drawer" id="side-drawer" aria-label="Bazaar Navigation and Plugins">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-logo" style="width:32px;height:32px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 8h12l1.5 11a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        </div>
+        <span class="font-display" style="font-weight:800;font-size:16px;">Bazaar Suite</span>
+      </div>
+      <button class="btn-icon" id="btn-close-drawer" aria-label="Close menu" style="width:34px;height:34px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Owner Command Center Entry (Auto-unlocked for Owner) -->
+    <div id="owner-drawer-section" class="hidden">
+      <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Owner Authority</div>
+      <button class="drawer-item" id="btn-open-owner-center" style="border-color:var(--primary);background:var(--primary-soft);">
+        <span>Owner Command Center</span>
+        <span class="badge badge-primary">ADMIN</span>
+      </button>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Free Buyer Smart Tools</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="drawer-item" data-plugin="budget-planner">
+          <span>AI Budget Menu Planner</span>
+          <span class="badge badge-success">FREE</span>
+        </button>
+        <button class="drawer-item" data-plugin="mood-matcher">
+          <span>Mood &amp; Craving AI Matcher</span>
+          <span class="badge badge-success">FREE</span>
+        </button>
+        <button class="drawer-item" data-plugin="deal-comparator">
+          <span>Live Deal &amp; Price Comparator</span>
+          <span class="badge badge-success">FREE</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Seller &amp; Pro AI Plugins (Rs 599)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="drawer-item" data-plugin="copywriter">
+          <span>AI Menu &amp; Promo Copywriter</span>
+          <span class="badge badge-secondary pro-status-badge">PRO</span>
+        </button>
+        <button class="drawer-item" data-plugin="profit-calc">
+          <span>Merchant Profit &amp; Margin Calc</span>
+          <span class="badge badge-secondary pro-status-badge">PRO</span>
+        </button>
+        <button class="drawer-item" data-plugin="vision-scanner">
+          <span>Vision AI Receipt &amp; Menu Scanner</span>
+          <span class="badge badge-secondary pro-status-badge">PRO</span>
+        </button>
+        <button class="drawer-item" data-plugin="deal-booster">
+          <span>Sponsored Deal Booster</span>
+          <span class="badge badge-secondary pro-status-badge">PRO</span>
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+      <button class="drawer-item" id="drawer-register-shop">
+        <span>Register Merchant Shop</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="drawer-item" id="drawer-auth-btn">
+        <span id="drawer-auth-label">Sign In / Switch Account</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal / Bottom-Sheet Container -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. PRODUCTION FIREBASE CONFIGURATION & OWNER AUTHORITY
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "YOUR_FIREBASE_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.appspot.com",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_FIREBASE_APP_ID"
+      };
+
+      const OWNER_PHONE_LOCAL = "03093214855";
+      const OWNER_PHONE_INTL = "+923093214855";
+      const OWNER_EMAILS = ["owner@bazaar.pk", "admin@bazaar.pk"];
+      const JAZZCASH_NUMBER = "03093214855";
+      const PRO_PRICE_RS = 599;
+
+      let firebaseEnabled = false;
+      let fbAuth = null;
+      let fbDb = null;
+      let recaptchaVerifier = null;
+      let phoneConfirmationResult = null;
+
+      try {
+        if (window.firebase && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_FIREBASE_API_KEY") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+          firebaseEnabled = true;
+        }
+      } catch (err) {
+        console.warn("Firebase init skipped (preview/local mode):", err.message);
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE (ZERO PRE-SEEDED FAKE SHOPS)
+      // =========================================================================
+      const STORAGE_KEY = "bazaar_marketplace_state_v1";
+
+      function loadPersistedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) { /* ignore storage restrictions */ }
+        return null;
+      }
+
+      function savePersistedState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            shops: state.shops,
+            sponsoredAds: state.sponsoredAds,
+            news: state.news,
+            proRequests: state.proRequests,
+            proUnlockedUsers: state.proUnlockedUsers,
+            user: state.user,
+            location: state.location,
+            cart: state.cart
+          }));
+        } catch (e) { /* ignore storage restrictions */ }
+      }
+
+      const persisted = loadPersistedState();
+
+      const state = {
+        user: persisted?.user || null, // { uid, name, email, phone, isGuest, isOwner }
+        location: persisted?.location || {
+          lat: null,
+          lng: null,
+          address: "Set Location",
+          permission: "prompt" // 'while_using' | 'once' | 'never' | 'prompt'
+        },
+        category: "All",
+        shops: Array.isArray(persisted?.shops) ? persisted.shops : [], // Starts at 0 shops
+        sponsoredAds: Array.isArray(persisted?.sponsoredAds) ? persisted.sponsoredAds : [],
+        news: Array.isArray(persisted?.news) ? persisted.news : [],
+        proRequests: Array.isArray(persisted?.proRequests) ? persisted.proRequests : [],
+        proUnlockedUsers: Array.isArray(persisted?.proUnlockedUsers) ? persisted.proUnlockedUsers : [],
+        cart: Array.isArray(persisted?.cart) ? persisted.cart : [],
+        ttsEnabled: false,
+        modalStack: [], // Tracks open modals/views for Android Hardware Back Button
+        activeShopId: null,
+        leafletMap: null,
+        leafletMarker: null
+      };
+
+      // =========================================================================
+      // 3. UTILITIES (TOASTS, HAVERSINE, ESCAPE, TTS)
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const stack = document.getElementById("toast-stack");
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function normalizePhone(phone) {
+        const digits = String(phone || "").replace(/\D/g, "");
+        if (digits.startsWith("92") && digits.length === 12) return "+" + digits;
+        if (digits.startsWith("03") && digits.length === 11) return "+92" + digits.slice(1);
+        return phone ? String(phone).trim() : "";
+      }
+
+      function isOwnerIdentity(user) {
+        if (!user || user.isGuest) return false;
+        const norm = normalizePhone(user.phone);
+        if (norm === OWNER_PHONE_INTL || user.phone === OWNER_PHONE_LOCAL) return true;
+        if (user.email && OWNER_EMAILS.includes(user.email.toLowerCase())) return true;
+        return Boolean(user.isOwner);
+      }
+
+      function hasProAccess() {
+        if (!state.user) return false;
+        if (state.user.isOwner) return true;
+        return state.proUnlockedUsers.includes(state.user.uid);
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        if ([lat1, lon1, lat2, lon2].some((v) => typeof v !== "number" || Number.isNaN(v))) return null;
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLon = ((lon2 - lon1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function computeShopRating(shop) {
+        if (!shop.reviews || !shop.reviews.length) return { avg: 0, count: 0 };
+        const sum = shop.reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+        return { avg: (sum / shop.reviews.length).toFixed(1), count: shop.reviews.length };
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied to clipboard");
+        } catch (e) {
+          showToast("Copy failed");
+        }
+        ta.remove();
+      }
+
+      // =========================================================================
+      // 4. NATIVE HARDWARE PERMISSIONS (STARTUP NOTIFICATIONS & BACK BUTTON)
+      // =========================================================================
+      async function requestStartupNotifications() {
+        try {
+          if (window.Capacitor?.Plugins?.LocalNotifications?.requestPermissions) {
+            await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+          } else if ("Notification" in window && Notification.permission === "default") {
+            await Notification.requestPermission();
+          }
+        } catch (e) {
+          // Silent fail-open in restricted environments
+        }
+      }
+
+      function registerAndroidBackButton() {
+        try {
+          const capApp = window.Capacitor?.Plugins?.App;
+          if (capApp && typeof capApp.addListener === "function") {
+            capApp.addListener("backButton", () => {
+              if (document.getElementById("side-drawer").classList.contains("open")) {
+                closeDrawer();
+                return;
+              }
+              if (document.getElementById("modal-overlay").classList.contains("open")) {
+                closeModal();
+                return;
+              }
+              if (typeof capApp.minimizeApp === "function") {
+                capApp.minimizeApp();
+              } else if (typeof capApp.exitApp === "function") {
+                capApp.exitApp();
+              }
+            });
+          }
+        } catch (e) {
+          // Web browser environment
+        }
+      }
+
+      // =========================================================================
+      // 5. RENDERING: HEADER, SHOPS, SPONSORED CAROUSEL, NEWS, DRAWER
+      // =========================================================================
+      function renderAll() {
+        renderHeader();
+        renderShops();
+        renderSponsoredCarousel();
+        renderNewsFeed();
+        renderDrawerAuthState();
+      }
+
+      function renderHeader() {
+        const roleEl = document.getElementById("user-role-subtitle");
+        if (!state.user) {
+          roleEl.textContent = "Sign in to explore";
+        } else if (state.user.isOwner) {
+          roleEl.textContent = "Owner Authority Active";
+          roleEl.style.color = "var(--primary)";
+        } else if (state.user.isGuest) {
+          roleEl.textContent = "Guest Explorer";
+          roleEl.style.color = "var(--text-muted)";
+        } else {
+          roleEl.textContent = state.user.name || state.user.phone || state.user.email || "Verified User";
+          roleEl.style.color = "var(--text-muted)";
+        }
+
+        document.getElementById("header-location-text").textContent = state.location.address || "Set Location";
+
+        const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        const badge = document.getElementById("cart-badge");
+        badge.textContent = String(totalQty);
+        badge.classList.toggle("hidden", totalQty === 0);
+
+        const ownerSec = document.getElementById("owner-drawer-section");
+        ownerSec.classList.toggle("hidden", !(state.user && state.user.isOwner));
+
+        const proUnlocked = hasProAccess();
+        document.querySelectorAll(".pro-status-badge").forEach((el) => {
+          el.textContent = proUnlocked ? "UNLOCKED" : "PRO";
+          el.className = "badge pro-status-badge " + (proUnlocked ? "badge-success" : "badge-secondary");
+        });
+      }
+
+      function renderDrawerAuthState() {
+        const lbl = document.getElementById("drawer-auth-label");
+        lbl.textContent = state.user && !state.user.isGuest ? "Account (" + (state.user.name || state.user.phone || "Signed In") + ")" : "Sign In / Switch Account";
+      }
+
+      function getApprovedSortedShops() {
+        const approved = state.shops.filter((s) => s.status === "approved");
+        const filtered = state.category === "All"
+          ? approved
+          : approved.filter((s) => s.category === state.category);
+
+        return filtered
+          .map((shop) => {
+            const dist = haversineKm(state.location.lat, state.location.lng, shop.lat, shop.lng);
+            return { ...shop, distanceKm: dist };
+          })
+          .sort((a, b) => {
+            if (Boolean(b.sponsored) !== Boolean(a.sponsored)) return b.sponsored ? 1 : -1;
+            if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm;
+            return 0;
+          });
+      }
+
+      function renderShops() {
+        const container = document.getElementById("shops-container");
+        const list = getApprovedSortedShops();
+
+        if (!list.length) {
+          container.innerHTML = `
+            <div class="glass-card empty-state">
+              <div style="width:52px;height:52px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <h3 class="font-display" style="font-size:17px;">No Approved Shops Nearby Yet</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--text-muted);max-width:440px;">
+                Bazaar starts clean with zero fake listings. Merchants can register their shop now, and the Platform Owner approves listings live from the Owner Command Center.
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+                <button class="btn-primary" id="empty-register-btn">Register a Shop</button>
+                ${state.user?.isOwner ? '<button class="btn-secondary" id="empty-owner-btn">Open Owner Center</button>' : ""}
+              </div>
+            </div>
+          `;
+          document.getElementById("empty-register-btn")?.addEventListener("click", openRegisterShopModal);
+          document.getElementById("empty-owner-btn")?.addEventListener("click", openOwnerCenterModal);
+          return;
+        }
+
+        container.innerHTML = `<div class="shops-grid">${list.map((shop) => {
+          const rating = computeShopRating(shop);
+          const distLabel = shop.distanceKm !== null ? `${shop.distanceKm.toFixed(1)} km` : "Set GPS";
+          const etaLabel = shop.distanceKm !== null ? `${Math.max(15, Math.round(15 + shop.distanceKm * 4))} min` : `${shop.etaMins || 25} min`;
+          const bannerStyle = shop.bannerDataUrl ? `background-image:url('${shop.bannerDataUrl}')` : "";
+
+          return `
+            <article class="glass-card shop-card" data-shop-id="${escapeHtml(shop.id)}" style="cursor:pointer;">
+              <div class="shop-banner" style="${bannerStyle}">
+                <div class="shop-banner-badges">
+                  <span class="badge" style="background:rgba(11,7,25,0.75);color:#fff;">${escapeHtml(shop.category)}</span>
+                  ${shop.verified ? '<span class="badge badge-success">Verified</span>' : ""}
+                  ${shop.sponsored ? '<span class="badge badge-warning">Sponsored</span>' : ""}
+                </div>
+              </div>
+              <div class="shop-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <h3 class="font-display" style="font-size:16px;font-weight:700;">${escapeHtml(shop.name)}</h3>
+                  <span style="font-size:12.5px;font-weight:700;color:var(--warning);white-space:nowrap;">★ ${rating.count ? rating.avg : "New"}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(shop.address || "Local Merchant")}</div>
+                <div class="shop-meta" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+                  <span>${escapeHtml(distLabel)} • ${escapeHtml(etaLabel)}</span>
+                  <span>Delivery Rs ${Number(shop.deliveryFee || 0)}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}</div>`;
+
+        container.querySelectorAll(".shop-card").forEach((card) => {
+          card.addEventListener("click", () => openShopDetailModal(card.dataset.shopId));
+        });
+      }
+
+      function renderSponsoredCarousel() {
+        const el = document.getElementById("sponsored-carousel");
+        if (!state.sponsoredAds.length) {
+          el.innerHTML = `
+            <div class="glass-card promo-card" style="min-width:100%;max-width:none;">
+              <div style="font-size:13.5px;color:var(--text-muted);">
+                No sponsored offers active yet. Merchants with Pro access can boost deals here, or the Owner can publish offers from the Command Center.
+              </div>
+            </div>
+          `;
+          return;
+        }
+        el.innerHTML = state.sponsoredAds.map((ad) => `
+          <div class="glass-card promo-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge badge-warning">SPONSORED OFFER</span>
+              ${ad.discount ? `<span class="badge badge-primary">${escapeHtml(ad.discount)}% OFF</span>` : ""}
+            </div>
+            <h3 class="font-display" style="font-size:15px;font-weight:700;margin-bottom:4px;">${escapeHtml(ad.title)}</h3>
+            <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">${escapeHtml(ad.description)}</p>
+            ${ad.shopId ? `<button class="btn-secondary promo-visit-btn" data-shop-id="${escapeHtml(ad.shopId)}" style="font-size:12px;padding:7px 12px;">Visit Shop</button>` : ""}
+          </div>
+        `).join("");
+
+        el.querySelectorAll(".promo-visit-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openShopDetailModal(btn.dataset.shopId));
+        });
+      }
+
+      function renderNewsFeed() {
+        const el = document.getElementById("news-feed");
+        if (!state.news.length) {
+          el.innerHTML = `
+            <div class="glass-card" style="padding:14px 16px;font-size:13.5px;color:var(--text-muted);">
+              No platform announcements yet. Owner updates and hyperlocal alerts will appear here.
+            </div>
+          `;
+          return;
+        }
+        el.innerHTML = state.news.map((item) => `
+          <article class="glass-card" style="padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge badge-secondary">PLATFORM NEWS</span>
+              <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.date || "Just now")}</span>
+            </div>
+            <h3 class="font-display" style="font-size:15px;font-weight:700;margin-bottom:4px;">${escapeHtml(item.title)}</h3>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">${escapeHtml(item.body)}</p>
+          </article>
+        `).join("");
+      }
+
+      // =========================================================================
+      // 6. BAZAAR AI SENTINEL (THINKING -> SEARCHING -> TALKING + VOICE + TTS)
+      // =========================================================================
+      let aiTimer = null;
+
+      function setAiState(mode, htmlContent) {
+        const orb = document.getElementById("ai-orb");
+        const pill = document.getElementById("ai-state-pill");
+        const box = document.getElementById("ai-response-box");
+
+        orb.classList.toggle("thinking", mode === "thinking" || mode === "searching");
+
+        if (mode === "thinking") {
+          pill.innerHTML = "🧠 Thinking…";
+        } else if (mode === "searching") {
+          pill.innerHTML = "🔍 Searching nearby shops…";
+        } else if (mode === "talking") {
+          pill.innerHTML = `🗣️ Talking… <span class="waveform"><span></span><span></span><span></span><span></span></span>`;
+        } else {
+          pill.textContent = "Ready";
+        }
+
+        if (htmlContent !== undefined) {
+          box.classList.remove("hidden");
+          box.innerHTML = htmlContent;
+        }
+      }
+
+      function runAiSentinel(rawQuery) {
+        const query = (rawQuery || "").trim();
+        if (!query) {
+          showToast("Ask Bazaar AI about a craving, budget, or nearby shop");
+          return;
+        }
+        if (aiTimer) clearTimeout(aiTimer);
+
+        setAiState("thinking", `<span style="color:var(--text-muted);">Analyzing your request…</span>`);
+
+        aiTimer = setTimeout(() => {
+          setAiState("searching", `<span style="color:var(--text-muted);">Scanning approved hyperlocal menus &amp; GPS distances…</span>`);
+
+          aiTimer = setTimeout(() => {
+            const answer = generateAiAnswer(query);
+            streamTypewriterResponse(answer);
+          }, 650);
+        }, 550);
+      }
+
+      function generateAiAnswer(query) {
+        const q = query.toLowerCase();
+        const approved = getApprovedSortedShops();
+
+        if (!approved.length) {
+          return `I searched nearby listings, and there are currently 0 approved shops registered in your area. Tap "Register Shop" to onboard a local merchant, or sign in as the Platform Owner (03093214855) to approve pending shops and publish deals.`;
+        }
+
+        // Budget extraction
+        const budgetMatch = q.match(/(?:rs\.?|pkr|budget)?\s*(\d{2,6})/i);
+        if (q.includes("budget") || q.includes("meal") || q.includes("plan") || budgetMatch) {
+          const budget = budgetMatch ? parseInt(budgetMatch[1], 10) : 1000;
+          const combo = buildBudgetCombo(budget, approved);
+          if (!combo.items.length) {
+            return `I found ${approved.length} approved shop(s), but no menu items fit within Rs ${budget}. Try raising your budget or adding more affordable items to shop menus.`;
+          }
+          const names = combo.items.map((i) => `${i.name} (Rs ${i.price})`).join(", ");
+          return `For a Rs ${budget} budget, I built an optimal combo totaling Rs ${combo.total} (saving Rs ${budget - combo.total}): ${names}. Open the AI Budget Menu Planner in the drawer to add this combo to your cart in 1 tap!`;
+        }
+
+        // Mood / Craving
+        if (q.includes("rainy") || q.includes("cozy") || q.includes("spicy") || q.includes("comfort") || q.includes("healthy") || q.includes("crav")) {
+          const allItems = approved.flatMap((s) => (s.menu || []).map((m) => ({ ...m, shopName: s.name })));
+          if (!allItems.length) {
+            return `You have ${approved.length} approved shop(s) nearby (${approved.map((s) => s.name).join(", ")}), though their menus don't have items listed yet.`;
+          }
+          const picks = allItems.slice(0, 3).map((m) => `${m.name} at ${m.shopName} (Rs ${m.price})`).join("; ");
+          return `Based on your mood, here are top local matches: ${picks}. Tap any shop card below to order directly via WhatsApp.`;
+        }
+
+        // Nearest / Discount
+        const top = approved[0];
+        const distTxt = top.distanceKm !== null ? `${top.distanceKm.toFixed(1)} km away` : "ready for delivery";
+        return `Your closest top-priority shop is ${top.name} (${top.category}, ${distTxt}, delivery Rs ${top.deliveryFee || 0}). There are ${approved.length} approved shop(s) matching your area right now.`;
+      }
+
+      function streamTypewriterResponse(fullText) {
+        const box = document.getElementById("ai-response-box");
+        box.classList.remove("hidden");
+        box.textContent = "";
+        setAiState("talking");
+
+        if (state.ttsEnabled && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(fullText);
+            utter.rate = 1.02;
+            window.speechSynthesis.speak(utter);
+          } catch (e) { /* ignore TTS errors */ }
+        }
+
+        let idx = 0;
+        const step = () => {
+          idx += 3;
+          box.textContent = fullText.slice(0, idx);
+          if (idx < fullText.length) {
+            aiTimer = setTimeout(step, 20);
+          } else {
+            setAiState("ready");
+          }
+        };
+        step();
+      }
+
+      // On-Demand Microphone Permission ONLY when Voice Search mic icon is tapped
+      async function triggerVoiceSearch() {
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach((t) => t.stop());
+          }
+        } catch (err) {
+          showToast("Microphone permission denied. Please type your search.");
+          return;
+        }
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast("Microphone ready! Speech recognition isn't supported in this browser; type your query.");
+          document.getElementById("ai-query-input").focus();
+          return;
+        }
+
+        const rec = new SpeechRec();
+        rec.lang = "en-US";
+        rec.interimResults = false;
+        showToast("Listening… speak your craving or budget");
+        rec.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          document.getElementById("ai-query-input").value = transcript;
+          runAiSentinel(transcript);
+        };
+        rec.onerror = () => showToast("Could not capture voice. Please try again.");
+        rec.start();
+      }
+
+      // =========================================================================
+      // 7. MODAL & DRAWER SYSTEM
+      // =========================================================================
+      function openDrawer() {
+        document.getElementById("drawer-backdrop").classList.add("open");
+        document.getElementById("side-drawer").classList.add("open");
+      }
+
+      function closeDrawer() {
+        document.getElementById("drawer-backdrop").classList.remove("open");
+        document.getElementById("side-drawer").classList.remove("open");
+      }
+
+      function openModal(html) {
+        const overlay = document.getElementById("modal-overlay");
+        const sheet = document.getElementById("modal-sheet");
+        sheet.innerHTML = html;
+        overlay.classList.add("open");
+      }
+
+      function closeModal() {
+        if (state.leafletMap) {
+          try { state.leafletMap.remove(); } catch (e) {}
+          state.leafletMap = null;
+          state.leafletMarker = null;
+        }
+        document.getElementById("modal-overlay").classList.remove("open");
+        document.getElementById("modal-sheet").innerHTML = "";
+      }
+
+      // =========================================================================
+      // 8. FLAGSHIP AUTH BOTTOM-SHEET UI (GOOGLE, FACEBOOK, PHONE OTP, EMAIL, GUEST)
+      // =========================================================================
+      function openAuthModal() {
+        openModal(`
+          <div class="modal-head">
+            <div>
+              <h2 class="font-display" style="font-size:19px;font-weight:800;">Welcome to Bazaar</h2>
+              <div style="font-size:12px;color:var(--text-muted);">
+                ${firebaseEnabled ? "Live Firebase Auth Connected" : "Local Preview Auth Ready (add Firebase keys for live SMS/OAuth)"}
+              </div>
+            </div>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          ${state.user && !state.user.isGuest ? `
+            <div class="glass-card" style="padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${escapeHtml(state.user.name || state.user.phone || state.user.email)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">${state.user.isOwner ? "Platform Owner (Full CRUD)" : "Signed In"}</div>
+              </div>
+              <button class="btn-secondary" id="btn-sign-out" style="font-size:12px;padding:7px 12px;">Sign Out</button>
+            </div>
+          ` : ""}
+
+          <button class="social-btn" id="btn-google-signin">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            Continue with Google
+          </button>
+
+          <button class="social-btn" id="btn-facebook-signin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+            Continue with Facebook
+          </button>
+
+          <div class="seg-tabs">
+            <button class="seg-tab active" id="tab-phone-auth">Phone SMS OTP</button>
+            <button class="seg-tab" id="tab-email-auth">Email &amp; Password</button>
+          </div>
+
+          <div id="panel-phone-auth">
+            <div class="form-field">
+              <label for="auth-phone-input">Phone Number (Owner: 03093214855)</label>
+              <input class="input-control" id="auth-phone-input" type="tel" placeholder="+92 300 1234567" />
+            </div>
+            <div id="recaptcha-container" style="margin-bottom:10px;"></div>
+            <button class="btn-primary" id="btn-send-otp" style="width:100%;margin-bottom:10px;">Send 6-Digit OTP</button>
+
+            <div id="otp-verify-box" class="hidden">
+              <div class="form-field">
+                <label for="auth-otp-input">Enter 6-Digit OTP</label>
+                <input class="input-control" id="auth-otp-input" type="text" maxlength="6" placeholder="123456" />
+              </div>
+              <button class="btn-primary" id="btn-verify-otp" style="width:100%;">Verify &amp; Sign In</button>
+            </div>
+          </div>
+
+          <div id="panel-email-auth" class="hidden">
+            <div class="form-field">
+              <label for="auth-email-input">Email Address</label>
+              <input class="input-control" id="auth-email-input" type="email" placeholder="you@example.com" />
+            </div>
+            <div class="form-field">
+              <label for="auth-pass-input">Password (min 6 chars)</label>
+              <input class="input-control" id="auth-pass-input" type="password" placeholder="••••••••" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn-primary" id="btn-email-signin">Sign In</button>
+              <button class="btn-secondary" id="btn-email-signup">Create Account</button>
+            </div>
+          </div>
+
+          <button class="btn-secondary" id="btn-guest-continue" style="width:100%;margin-top:12px;">Continue as Guest</button>
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+        document.getElementById("btn-sign-out")?.addEventListener("click", signOutUser);
+
+        // Tab switch
+        const tabPhone = document.getElementById("tab-phone-auth");
+        const tabEmail = document.getElementById("tab-email-auth");
+        const panelPhone = document.getElementById("panel-phone-auth");
+        const panelEmail = document.getElementById("panel-email-auth");
+
+        tabPhone.addEventListener("click", () => {
+          tabPhone.classList.add("active");
+          tabEmail.classList.remove("active");
+          panelPhone.classList.remove("hidden");
+          panelEmail.classList.add("hidden");
+        });
+        tabEmail.addEventListener("click", () => {
+          tabEmail.classList.add("active");
+          tabPhone.classList.remove("active");
+          panelEmail.classList.remove("hidden");
+          panelPhone.classList.add("hidden");
+        });
+
+        document.getElementById("btn-google-signin").addEventListener("click", handleGoogleSignIn);
+        document.getElementById("btn-facebook-signin").addEventListener("click", handleFacebookSignIn);
+        document.getElementById("btn-send-otp").addEventListener("click", handleSendOtp);
+        document.getElementById("btn-verify-otp").addEventListener("click", handleVerifyOtp);
+        document.getElementById("btn-email-signin").addEventListener("click", () => handleEmailAuth("signin"));
+        document.getElementById("btn-email-signup").addEventListener("click", () => handleEmailAuth("signup"));
+        document.getElementById("btn-guest-continue").addEventListener("click", () => {
+          completeUserSignIn({ uid: "guest_" + Date.now(), name: "Guest", isGuest: true, isOwner: false });
+        });
+      }
+
+      async function completeUserSignIn(userObj) {
+        let isOwner = isOwnerIdentity(userObj);
+        if (firebaseEnabled && fbDb && userObj.uid && !userObj.isGuest) {
+          try {
+            const adminDoc = await fbDb.collection("admins").doc(userObj.uid).get();
+            if (adminDoc.exists) isOwner = true;
+          } catch (e) { /* ignore if rules restrict */ }
+        }
+        state.user = { ...userObj, isOwner };
+        savePersistedState();
+        closeModal();
+        renderAll();
+        showToast(isOwner ? "Owner Command Center unlocked!" : `Welcome, ${state.user.name || state.user.phone || "Explorer"}!`);
+      }
+
+      async function signOutUser() {
+        if (firebaseEnabled && fbAuth) {
+          try { await fbAuth.signOut(); } catch (e) {}
+        }
+        state.user = null;
+        savePersistedState();
+        closeModal();
+        renderAll();
+        showToast("Signed out");
+      }
+
+      async function handleGoogleSignIn() {
+        if (firebaseEnabled && fbAuth) {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          try {
+            const res = await fbAuth.signInWithPopup(provider);
+            await completeUserSignIn({
+              uid: res.user.uid,
+              name: res.user.displayName,
+              email: res.user.email,
+              phone: res.user.phoneNumber
+            });
+          } catch (err) {
+            if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+              await fbAuth.signInWithRedirect(provider);
+            } else {
+              showToast(err.message);
+            }
+          }
+        } else {
+          await completeUserSignIn({ uid: "google_local_1", name: "Google User", email: "user@gmail.com" });
+        }
+      }
+
+      async function handleFacebookSignIn() {
+        if (firebaseEnabled && fbAuth) {
+          const provider = new firebase.auth.FacebookAuthProvider();
+          try {
+            const res = await fbAuth.signInWithPopup(provider);
+            await completeUserSignIn({
+              uid: res.user.uid,
+              name: res.user.displayName,
+              email: res.user.email,
+              phone: res.user.phoneNumber
+            });
+          } catch (err) {
+            showToast(err.message);
+          }
+        } else {
+          await completeUserSignIn({ uid: "fb_local_1", name: "Facebook User", email: "user@fb.com" });
+        }
+      }
+
+      async function handleSendOtp() {
+        const rawPhone = document.getElementById("auth-phone-input").value.trim();
+        const phone = normalizePhone(rawPhone);
+        if (!phone || phone.length < 10) {
+          showToast("Enter a valid phone number (e.g. 03093214855)");
+          return;
+        }
+        if (firebaseEnabled && fbAuth) {
+          try {
+            if (!recaptchaVerifier) {
+              recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+            }
+            phoneConfirmationResult = await fbAuth.signInWithPhoneNumber(phone, recaptchaVerifier);
+            document.getElementById("otp-verify-box").classList.remove("hidden");
+            showToast("OTP sent via SMS to " + phone);
+          } catch (err) {
+            showToast(err.message);
+          }
+        } else {
+          document.getElementById("otp-verify-box").classList.remove("hidden");
+          showToast("Preview OTP ready — enter any 6 digits (e.g. 123456)");
+        }
+      }
+
+      async function handleVerifyOtp() {
+        const rawPhone = document.getElementById("auth-phone-input").value.trim();
+        const phone = normalizePhone(rawPhone);
+        const code = document.getElementById("auth-otp-input").value.trim();
+        if (code.length !== 6) {
+          showToast("Please enter the 6-digit OTP");
+          return;
+        }
+        if (firebaseEnabled && phoneConfirmationResult) {
+          try {
+            const res = await phoneConfirmationResult.confirm(code);
+            await completeUserSignIn({
+              uid: res.user.uid,
+              name: phone === OWNER_PHONE_INTL ? "Bazaar Owner" : phone,
+              phone: res.user.phoneNumber || phone
+            });
+          } catch (err) {
+            showToast("Invalid OTP: " + err.message);
+          }
+        } else {
+          await completeUserSignIn({
+            uid: "phone_" + phone.replace(/\D/g, ""),
+            name: phone === OWNER_PHONE_INTL ? "Bazaar Owner" : phone,
+            phone
+          });
+        }
+      }
+
+      async function handleEmailAuth(mode) {
+        const email = document.getElementById("auth-email-input").value.trim();
+        const pass = document.getElementById("auth-pass-input").value;
+        if (!email.includes("@") || pass.length < 6) {
+          showToast("Enter a valid email and password (6+ characters)");
+          return;
+        }
+        if (firebaseEnabled && fbAuth) {
+          try {
+            const res = mode === "signup"
+              ? await fbAuth.createUserWithEmailAndPassword(email, pass)
+              : await fbAuth.signInWithEmailAndPassword(email, pass);
+            await completeUserSignIn({
+              uid: res.user.uid,
+              name: email.split("@")[0],
+              email: res.user.email
+            });
+          } catch (err) {
+            showToast(err.message);
+          }
+        } else {
+          await completeUserSignIn({
+            uid: "email_" + btoa(email).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12),
+            name: email.split("@")[0],
+            email
+          });
+        }
+      }
+
+      // =========================================================================
+      // 9. INTERACTIVE MAP & GPS AUTO-LOCATION (NATIVE PERMISSION + LEAFLET + NOMINATIM)
+      // =========================================================================
+      function openLocationModal() {
+        const defaultLat = state.location.lat || 32.2902;
+        const defaultLng = state.location.lng || 72.2825;
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display" style="font-size:18px;font-weight:800;">Delivery Location &amp; GPS</h2>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="glass-card" style="padding:12px;margin-bottom:12px;">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Location Permission Preference</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              <button class="btn-secondary perm-choice" data-perm="while_using" style="font-size:11.5px;padding:8px 6px;">While using app</button>
+              <button class="btn-secondary perm-choice" data-perm="once" style="font-size:11.5px;padding:8px 6px;">Only this time</button>
+              <button class="btn-secondary perm-choice" data-perm="never" style="font-size:11.5px;padding:8px 6px;">Never</button>
+            </div>
+          </div>
+
+          <div id="map-container"></div>
+
+          <div class="form-field">
+            <label for="loc-address-input">Detected / Street-Level Address</label>
+            <input class="input-control" id="loc-address-input" type="text" value="${escapeHtml(state.location.address === "Set Location" ? "" : state.location.address)}" placeholder="Tap map or use GPS to detect address" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn-secondary" id="btn-detect-gps">High-Accuracy GPS</button>
+            <button class="btn-primary" id="btn-save-location">Confirm Pin</button>
+          </div>
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+
+        let selectedLat = defaultLat;
+        let selectedLng = defaultLng;
+
+        // Initialize Leaflet Map
+        setTimeout(() => {
+          if (!window.L) return;
+          const mapEl = document.getElementById("map-container");
+          if (!mapEl) return;
+          const map = L.map(mapEl).setView([selectedLat, selectedLng], 14);
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            attribution: "Esri, OpenStreetMap contributors",
+            maxZoom: 19
+          }).addTo(map);
+
+          const marker = L.marker([selectedLat, selectedLng], { draggable: true }).addTo(map);
+          state.leafletMap = map;
+          state.leafletMarker = marker;
+
+          const updateFromCoords = async (lat, lng) => {
+            selectedLat = lat;
+            selectedLng = lng;
+            await reverseGeocode(lat, lng);
+          };
+
+          marker.on("dragend", () => {
+            const pos = marker.getLatLng();
+            updateFromCoords(pos.lat, pos.lng);
+          });
+
+          map.on("click", (e) => {
+            marker.setLatLng(e.latlng);
+            updateFromCoords(e.latlng.lat, e.latlng.lng);
+          });
+        }, 60);
+
+        document.querySelectorAll(".perm-choice").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const perm = btn.dataset.perm;
+            state.location.permission = perm;
+            if (perm === "never") {
+              showToast("GPS disabled. You can still type or pin your address manually.");
+            } else {
+              triggerGpsLookup((lat, lng) => {
+                selectedLat = lat;
+                selectedLng = lng;
+                if (state.leafletMap && state.leafletMarker) {
+                  state.leafletMap.setView([lat, lng], 16);
+                  state.leafletMarker.setLatLng([lat, lng]);
+                }
+              });
+            }
+          });
+        });
+
+        document.getElementById("btn-detect-gps").addEventListener("click", () => {
+          if (state.location.permission === "never") {
+            showToast("Location permission set to Never. Choose 'While using app' above.");
+            return;
+          }
+          triggerGpsLookup((lat, lng) => {
+            selectedLat = lat;
+            selectedLng = lng;
+            if (state.leafletMap && state.leafletMarker) {
+              state.leafletMap.setView([lat, lng], 16);
+              state.leafletMarker.setLatLng([lat, lng]);
+            }
+          });
+        });
+
+        document.getElementById("btn-save-location").addEventListener("click", () => {
+          const addr = document.getElementById("loc-address-input").value.trim() || `${selectedLat.toFixed(4)}, ${selectedLng.toFixed(4)}`;
+          state.location.lat = selectedLat;
+          state.location.lng = selectedLng;
+          state.location.address = addr;
+          savePersistedState();
+          closeModal();
+          renderAll();
+          showToast("Location updated: " + addr);
+        });
+      }
+
+      function triggerGpsLookup(onCoords) {
+        if (!navigator.geolocation) {
+          showToast("Geolocation is not supported on this device");
+          return;
+        }
+        showToast("Acquiring high-accuracy GPS…");
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            onCoords(latitude, longitude);
+            await reverseGeocode(latitude, longitude);
+          },
+          (err) => {
+            showToast("GPS unavailable: " + err.message);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      }
+
+      async function reverseGeocode(lat, lng) {
+        const input = document.getElementById("loc-address-input");
+        if (input) input.value = `Resolving ${lat.toFixed(4)}, ${lng.toFixed(4)}…`;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (input && data.display_name) {
+              input.value = data.display_name.split(",").slice(0, 3).join(", ");
+              return;
+            }
+          }
+        } catch (e) { /* fallback below */ }
+        if (input) input.value = `Pinned (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      }
+
+      // =========================================================================
+      // 10. MERCHANT SHOP REGISTRATION & SHOP DETAIL + WHATSAPP CHECKOUT + REVIEWS
+      // =========================================================================
+      function openRegisterShopModal() {
+        let bannerDataUrl = "";
+        let dishPhotoDataUrl = "";
+        const pendingMenu = [];
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display" style="font-size:18px;font-weight:800;">Register Merchant Shop</h2>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="form-field">
+            <label for="reg-shop-name">Shop Name</label>
+            <input class="input-control" id="reg-shop-name" placeholder="e.g. Royal Karahi House" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="form-field">
+              <label for="reg-shop-cat">Category</label>
+              <select class="input-control" id="reg-shop-cat">
+                <option value="Food">Food</option>
+                <option value="Grocery">Grocery</option>
+                <option value="Pharmacy">Pharmacy</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Services">Services</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="reg-shop-phone">WhatsApp Order Phone</label>
+              <input class="input-control" id="reg-shop-phone" placeholder="03001234567" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="form-field">
+              <label for="reg-shop-fee">Delivery Fee (Rs)</label>
+              <input class="input-control" id="reg-shop-fee" type="number" value="80" />
+            </div>
+            <div class="form-field">
+              <label for="reg-shop-address">Street Address</label>
+              <input class="input-control" id="reg-shop-address" value="${escapeHtml(state.location.address !== "Set Location" ? state.location.address : "")}" placeholder="Main Bazaar Road" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Shop Banner Photo (Optional)</label>
+            <input class="input-control" id="reg-shop-banner" type="file" accept="image/*" />
+          </div>
+
+          <div class="glass-card" style="padding:12px;margin-bottom:12px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Add Initial Menu Items</div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+              <input class="input-control" id="menu-item-name" placeholder="Item name" />
+              <input class="input-control" id="menu-item-price" type="number" placeholder="Price Rs" />
+              <input class="input-control" id="menu-item-disc" type="number" placeholder="% Off" value="0" />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="input-control" id="menu-item-photo" type="file" accept="image/*" style="font-size:12px;padding:7px;" />
+              <button class="btn-secondary" id="btn-add-menu-item" style="white-space:nowrap;">+ Add Item</button>
+            </div>
+            <div id="pending-menu-list" style="margin-top:8px;font-size:12.5px;color:var(--text-muted);">No items added yet.</div>
+          </div>
+
+          <button class="btn-primary" id="btn-submit-shop" style="width:100%;">Submit Shop for Approval</button>
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+
+        document.getElementById("reg-shop-banner").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => { bannerDataUrl = reader.result; };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("menu-item-photo").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => { dishPhotoDataUrl = reader.result; };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("btn-add-menu-item").addEventListener("click", () => {
+          const name = document.getElementById("menu-item-name").value.trim();
+          const price = Number(document.getElementById("menu-item-price").value);
+          const discount = Number(document.getElementById("menu-item-disc").value || 0);
+          if (!name || !price || price <= 0) {
+            showToast("Enter valid item name and price");
+            return;
+          }
+          pendingMenu.push({
+            id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name,
+            price,
+            discount,
+            photoDataUrl: dishPhotoDataUrl
+          });
+          dishPhotoDataUrl = "";
+          document.getElementById("menu-item-name").value = "";
+          document.getElementById("menu-item-price").value = "";
+          document.getElementById("menu-item-photo").value = "";
+          document.getElementById("pending-menu-list").innerHTML = pendingMenu.map((m) =>
+            `<div>• ${escapeHtml(m.name)} — Rs ${m.price} ${m.discount ? `(${m.discount}% off)` : ""}</div>`
+          ).join("");
+        });
+
+        document.getElementById("btn-submit-shop").addEventListener("click", () => {
+          const name = document.getElementById("reg-shop-name").value.trim();
+          const category = document.getElementById("reg-shop-cat").value;
+          const phone = document.getElementById("reg-shop-phone").value.trim();
+          const deliveryFee = Number(document.getElementById("reg-shop-fee").value || 0);
+          const address = document.getElementById("reg-shop-address").value.trim() || "Local Area";
+
+          if (!name || !phone) {
+            showToast("Shop name and WhatsApp phone are required");
+            return;
+          }
+
+          const newShop = {
+            id: "shop_" + Date.now(),
+            name,
+            category,
+            phone,
+            deliveryFee,
+            address,
+            lat: state.location.lat || 32.2902,
+            lng: state.location.lng || 72.2825,
+            bannerDataUrl,
+            menu: pendingMenu,
+            reviews: [],
+            verified: false,
+            sponsored: false,
+            status: state.user?.isOwner ? "approved" : "pending",
+            ownerUid: state.user?.uid || "guest",
+            etaMins: 25
+          };
+
+          state.shops.push(newShop);
+          savePersistedState();
+          closeModal();
+          renderAll();
+          showToast(newShop.status === "approved" ? "Shop published live!" : "Shop submitted! Awaiting Owner approval.");
+        });
+      }
+
+      function openShopDetailModal(shopId) {
+        const shop = state.shops.find((s) => s.id === shopId);
+        if (!shop) return;
+        state.activeShopId = shopId;
+        const rating = computeShopRating(shop);
+        const dist = haversineKm(state.location.lat, state.location.lng, shop.lat, shop.lng);
+
+        openModal(`
+          <div class="modal-head">
+            <div>
+              <h2 class="font-display" style="font-size:19px;font-weight:800;">${escapeHtml(shop.name)}</h2>
+              <div style="font-size:12px;color:var(--text-muted);">
+                ${escapeHtml(shop.category)} • ★ ${rating.count ? `${rating.avg} (${rating.count})` : "No ratings yet"} ${dist !== null ? `• ${dist.toFixed(1)} km` : ""}
+              </div>
+            </div>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            ${shop.verified ? '<span class="badge badge-success">Verified Merchant</span>' : ""}
+            ${shop.sponsored ? '<span class="badge badge-warning">Sponsored</span>' : ""}
+            <span class="badge badge-secondary">Delivery Rs ${Number(shop.deliveryFee || 0)}</span>
+          </div>
+
+          <h3 class="font-display" style="font-size:15px;margin-bottom:8px;">Menu &amp; Catalog</h3>
+          <div style="display:grid;gap:8px;margin-bottom:16px;" id="shop-menu-list">
+            ${shop.menu && shop.menu.length ? shop.menu.map((item) => `
+              <div class="glass-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  ${item.photoDataUrl ? `<img src="${item.photoDataUrl}" alt="${escapeHtml(item.name)}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;" />` : ""}
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:14px;">${escapeHtml(item.name)}</div>
+                    <div style="font-size:12.5px;color:var(--primary);font-weight:700;">Rs ${Number(item.price)} ${item.discount ? `<span class="badge badge-primary">${item.discount}% OFF</span>` : ""}</div>
+                  </div>
+                </div>
+                <button class="btn-primary add-to-cart-btn" data-item-id="${escapeHtml(item.id)}" style="padding:7px 12px;font-size:12px;">+ Add</button>
+              </div>
+            `).join("") : '<div style="font-size:13px;color:var(--text-muted);">No menu items added yet.</div>'}
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:18px;">
+            <button class="btn-primary" id="btn-shop-whatsapp" style="flex:1;">Order Direct on WhatsApp</button>
+            <button class="btn-secondary" id="btn-shop-view-cart">View Cart</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:14px;">
+            <h3 class="font-display" style="font-size:15px;margin-bottom:8px;">Buyer Ratings &amp; Reviews</h3>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <select class="input-control" id="review-stars" style="width:110px;">
+                <option value="5">5 ★</option>
+                <option value="4">4 ★</option>
+                <option value="3">3 ★</option>
+                <option value="2">2 ★</option>
+                <option value="1">1 ★</option>
+              </select>
+              <input class="input-control" id="review-comment" placeholder="Write a verified buyer review..." />
+              <button class="btn-secondary" id="btn-post-review">Post</button>
+            </div>
+            <div id="shop-reviews-list" style="display:grid;gap:8px;">
+              ${shop.reviews && shop.reviews.length ? shop.reviews.map((r) => `
+                <div class="glass-card" style="padding:10px;font-size:12.5px;">
+                  <div style="display:flex;justify-content:space-between;font-weight:700;">
+                    <span>${escapeHtml(r.author || "Buyer")}</span>
+                    <span style="color:var(--warning);">★ ${Number(r.rating)}</span>
+                  </div>
+                  <div style="color:var(--text-muted);margin-top:2px;">${escapeHtml(r.comment)}</div>
+                </div>
+              `).join("") : '<div style="font-size:12.5px;color:var(--text-muted);">No reviews yet. Be the first!</div>'}
+            </div>
+          </div>
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+        document.getElementById("btn-shop-view-cart").addEventListener("click", openCartModal);
+        document.getElementById("btn-shop-whatsapp").addEventListener("click", () => launchWhatsAppCheckout(shop));
+
+        document.querySelectorAll(".add-to-cart-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = shop.menu.find((m) => m.id === btn.dataset.itemId);
+            if (item) addToCart(shop, item);
+          });
+        });
+
+        document.getElementById("btn-post-review").addEventListener("click", () => {
+          const stars = Number(document.getElementById("review-stars").value);
+          const comment = document.getElementById("review-comment").value.trim();
+          if (!comment) {
+            showToast("Please write a short review");
+            return;
+          }
+          shop.reviews = shop.reviews || [];
+          shop.reviews.unshift({
+            author: state.user?.name || "Verified Buyer",
+            rating: stars,
+            comment,
+            date: new Date().toLocaleDateString()
+          });
+          savePersistedState();
+          renderShops();
+          openShopDetailModal(shop.id);
+          showToast("Review posted!");
+        });
+      }
+
+      // =========================================================================
+      // 11. CART & WHATSAPP DIRECT CHECKOUT
+      // =========================================================================
+      function addToCart(shop, item) {
+        const existing = state.cart.find((c) => c.itemId === item.id && c.shopId === shop.id);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            shopId: shop.id,
+            shopName: shop.name,
+            shopPhone: shop.phone,
+            deliveryFee: Number(shop.deliveryFee || 0),
+            itemId: item.id,
+            name: item.name,
+            price: Number(item.price),
+            qty: 1
+          });
+        }
+        savePersistedState();
+        renderHeader();
+        showToast(`Added ${item.name} to cart`);
+      }
+
+      function openCartModal() {
+        const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const uniqueShops = [...new Set(state.cart.map((c) => c.shopId))];
+        const delivery = uniqueShops.reduce((sum, sid) => {
+          const item = state.cart.find((c) => c.shopId === sid);
+          return sum + (item ? item.deliveryFee : 0);
+        }, 0);
+        const total = subtotal + delivery;
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display" style="font-size:18px;font-weight:800;">Your Cart</h2>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          ${!state.cart.length ? `
+            <div class="empty-state" style="padding:24px 10px;">
+              <p style="margin:0;color:var(--text-muted);font-size:13.5px;">Your cart is empty. Add dishes from a shop or use the AI Budget Menu Planner.</p>
+            </div>
+          ` : `
+            <div style="display:grid;gap:8px;margin-bottom:14px;">
+              ${state.cart.map((c, idx) => `
+                <div class="glass-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-weight:700;font-size:13.5px;">${escapeHtml(c.name)}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.shopName)} • Rs ${c.price} × ${c.qty}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <button class="btn-secondary cart-dec" data-idx="${idx}" style="padding:4px 10px;">-</button>
+                    <span style="font-weight:700;font-size:13px;">${c.qty}</span>
+                    <button class="btn-secondary cart-inc" data-idx="${idx}" style="padding:4px 10px;">+</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="glass-card" style="padding:12px;margin-bottom:14px;font-size:13.5px;">
+              <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong>Rs ${subtotal}</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><strong>Rs ${delivery}</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:15px;">
+                <span>Total</span><strong style="color:var(--primary);">Rs ${total}</strong>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+              <button class="btn-secondary" id="btn-clear-cart">Clear</button>
+              <button class="btn-primary" id="btn-checkout-wa">Checkout on WhatsApp</button>
+            </div>
+          `}
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+        document.querySelectorAll(".cart-inc").forEach((b) => b.addEventListener("click", () => {
+          state.cart[Number(b.dataset.idx)].qty += 1;
+          savePersistedState();
+          renderHeader();
+          openCartModal();
+        }));
+        document.querySelectorAll(".cart-dec").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.idx);
+          state.cart[i].qty -= 1;
+          if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+          savePersistedState();
+          renderHeader();
+          openCartModal();
+        }));
+        document.getElementById("btn-clear-cart")?.addEventListener("click", () => {
+          state.cart = [];
+          savePersistedState();
+          renderHeader();
+          openCartModal();
+        });
+        document.getElementById("btn-checkout-wa")?.addEventListener("click", () => {
+          const firstShop = state.shops.find((s) => s.id === state.cart[0].shopId) || { name: state.cart[0].shopName, phone: state.cart[0].shopPhone, deliveryFee: state.cart[0].deliveryFee };
+          launchWhatsAppCheckout(firstShop, true);
+        });
+      }
+
+      function launchWhatsAppCheckout(shop, fromCart = false) {
+        const cleanPhone = String(shop.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.startsWith("03") ? "92" + cleanPhone.slice(1) : cleanPhone;
+        const items = fromCart ? state.cart : state.cart.filter((c) => c.shopId === shop.id);
+        const lines = items.length
+          ? items.map((c) => `• ${c.name} x${c.qty} = Rs ${c.price * c.qty}`).join("\n")
+          : "• Direct Inquiry / Custom Order";
+        const total = items.reduce((s, c) => s + c.price * c.qty, 0) + (items.length ? Number(shop.deliveryFee || 0) : 0);
+        const msg = `Hello ${shop.name},\nI'd like to place an order on Bazaar:\n${lines}\n\nTotal (incl. delivery): Rs ${total}\nDelivery Address: ${state.location.address}`;
+        const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      // =========================================================================
+      // 12. BUYER & SELLER PLUGINS SUITE + RS 599 JAZZCASH MONETIZATION
+      // =========================================================================
+      function buildBudgetCombo(budget, approvedShops) {
+        const pool = approvedShops.flatMap((s) =>
+          (s.menu || []).map((m) => ({ ...m, shopId: s.id, shopName: s.name, shopPhone: s.phone, deliveryFee: Number(s.deliveryFee || 0) }))
+        ).sort((a, b) => a.price - b.price);
+
+        const chosen = [];
+        let total = 0;
+        for (const item of pool) {
+          if (total + item.price <= budget) {
+            chosen.push(item);
+            total += item.price;
+          }
+        }
+        return { items: chosen, total };
+      }
+
+      function openPluginModal(pluginId) {
+        closeDrawer();
+        const isProPlugin = ["copywriter", "profit-calc", "vision-scanner", "deal-booster"].includes(pluginId);
+
+        if (isProPlugin && !hasProAccess()) {
+          openProUnlockModal(pluginId);
+          return;
+        }
+
+        if (pluginId === "budget-planner") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">💰 AI Budget Menu Planner</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div class="form-field">
+              <label for="budget-input">Enter Your Budget (Rs)</label>
+              <input class="input-control" id="budget-input" type="number" value="1000" />
+            </div>
+            <button class="btn-primary" id="btn-run-budget" style="width:100%;margin-bottom:12px;">Build Optimal Meal Combo</button>
+            <div id="budget-result"></div>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.getElementById("btn-run-budget").addEventListener("click", () => {
+            const budget = Number(document.getElementById("budget-input").value || 0);
+            const combo = buildBudgetCombo(budget, getApprovedSortedShops());
+            const resEl = document.getElementById("budget-result");
+            if (!combo.items.length) {
+              resEl.innerHTML = `<div class="glass-card" style="padding:12px;font-size:13px;color:var(--text-muted);">No approved shop menu items fit Rs ${budget} yet.</div>`;
+              return;
+            }
+            resEl.innerHTML = `
+              <div class="glass-card" style="padding:12px;">
+                <div style="font-weight:700;margin-bottom:6px;">Optimal Combo: Rs ${combo.total} (You save Rs ${budget - combo.total})</div>
+                ${combo.items.map((i) => `<div style="font-size:13px;">• ${escapeHtml(i.name)} (${escapeHtml(i.shopName)}) — Rs ${i.price}</div>`).join("")}
+                <button class="btn-primary" id="btn-add-combo-cart" style="width:100%;margin-top:10px;">Add All to Cart in 1 Tap</button>
+              </div>
+            `;
+            document.getElementById("btn-add-combo-cart").addEventListener("click", () => {
+              combo.items.forEach((i) => addToCart({ id: i.shopId, name: i.shopName, phone: i.shopPhone, deliveryFee: i.deliveryFee }, i));
+              closeModal();
+            });
+          });
+        } else if (pluginId === "mood-matcher") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">🎭 Mood &amp; Craving AI Matcher</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+              ${["Hungry", "Rainy & Cozy", "Need Comfort", "Spicy", "Healthy", "Celebration"].map((m) =>
+                `<button class="btn-secondary mood-btn" data-mood="${m}">${m}</button>`
+              ).join("")}
+            </div>
+            <div id="mood-result" style="font-size:13px;color:var(--text-muted);">Select a mood to match local dishes for this time of day.</div>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.querySelectorAll(".mood-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const hr = new Date().getHours();
+              const period = hr < 12 ? "Morning" : hr < 17 ? "Afternoon" : "Evening";
+              const items = getApprovedSortedShops().flatMap((s) => (s.menu || []).map((m) => ({ ...m, shopName: s.name })));
+              const out = document.getElementById("mood-result");
+              if (!items.length) {
+                out.innerHTML = `<div class="glass-card" style="padding:12px;">${period} ${b.dataset.mood} mood detected — register &amp; approve a shop with menu items to see live dish matches.</div>`;
+                return;
+              }
+              out.innerHTML = `<div class="glass-card" style="padding:12px;"><strong>${period} • ${b.dataset.mood} Picks:</strong><br/>${items.slice(0, 3).map((i) => `• ${escapeHtml(i.name)} at ${escapeHtml(i.shopName)} (Rs ${i.price})`).join("<br/>")}</div>`;
+            });
+          });
+        } else if (pluginId === "deal-comparator") {
+          const shops = getApprovedSortedShops();
+          const deals = shops.flatMap((s) => (s.menu || []).map((m) => ({ ...m, shopName: s.name, deliveryFee: s.deliveryFee }))).sort((a, b) => (b.discount || 0) - (a.discount || 0));
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">⚖️ Live Deal &amp; Price Comparator</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            ${deals.length ? deals.map((d) => `
+              <div class="glass-card" style="padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                <div><strong>${escapeHtml(d.name)}</strong><div style="font-size:12px;color:var(--text-muted);">${escapeHtml(d.shopName)} • Delivery Rs ${d.deliveryFee || 0}</div></div>
+                <div style="text-align:right;"><span class="badge badge-primary">${d.discount || 0}% OFF</span><div style="font-weight:700;font-size:13px;">Rs ${d.price}</div></div>
+              </div>
+            `).join("") : '<div style="font-size:13px;color:var(--text-muted);">No live deals from approved shops yet.</div>'}
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+        } else if (pluginId === "copywriter") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">✨ AI Menu &amp; Promo Copywriter</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div class="form-field"><label>Dish / Product Name</label><input class="input-control" id="cw-dish" placeholder="e.g. Chicken Makhni Karahi" /></div>
+            <div class="form-field"><label>Price &amp; Offer</label><input class="input-control" id="cw-offer" placeholder="e.g. Rs 950 with free naan" /></div>
+            <button class="btn-primary" id="btn-gen-copy" style="width:100%;margin-bottom:10px;">Generate WhatsApp Promo Blast</button>
+            <textarea class="input-control" id="cw-output" rows="4" placeholder="Generated copy appears here..."></textarea>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.getElementById("btn-gen-copy").addEventListener("click", () => {
+            const dish = document.getElementById("cw-dish").value.trim() || "Signature Special";
+            const offer = document.getElementById("cw-offer").value.trim() || "Limited-time hyperlocal deal";
+            document.getElementById("cw-output").value = `Craving ${dish} right now? Freshly prepared & delivered hot to your doorstep — ${offer}! Order in 1 tap on Bazaar today.`;
+          });
+        } else if (pluginId === "profit-calc") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">📊 Merchant Profit &amp; Margin Calc</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="form-field"><label>Selling Price (Rs)</label><input class="input-control" id="pc-sell" type="number" value="650" /></div>
+              <div class="form-field"><label>Unit + Packaging Cost (Rs)</label><input class="input-control" id="pc-cost" type="number" value="380" /></div>
+            </div>
+            <button class="btn-primary" id="btn-calc-profit" style="width:100%;margin-bottom:12px;">Calculate Margin</button>
+            <div id="pc-result"></div>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.getElementById("btn-calc-profit").addEventListener("click", () => {
+            const sell = Number(document.getElementById("pc-sell").value || 0);
+            const cost = Number(document.getElementById("pc-cost").value || 0);
+            const profit = sell - cost;
+            const margin = sell > 0 ? ((profit / sell) * 100).toFixed(1) : "0.0";
+            document.getElementById("pc-result").innerHTML = `
+              <div class="glass-card" style="padding:12px;font-size:13.5px;">
+                <div>Net Profit: <strong>Rs ${profit}</strong> (${margin}% margin)</div>
+                <div style="color:var(--text-muted);margin-top:4px;">Safe Max Discount Tier: <strong>${Math.max(0, Math.floor(Number(margin) / 3))}% OFF</strong></div>
+              </div>
+            `;
+          });
+        } else if (pluginId === "vision-scanner") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">📸 Vision AI Receipt &amp; Menu Scanner</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div class="form-field">
+              <label>Upload Menu or Receipt Photo</label>
+              <input class="input-control" id="vision-file-input" type="file" accept="image/*" />
+            </div>
+            <div id="vision-preview" style="margin-bottom:10px;"></div>
+            <div class="form-field">
+              <label>Extracted / Editable Line Items (Format: Name - Price)</label>
+              <textarea class="input-control" id="vision-text" rows="4" placeholder="Upload a photo to extract or paste menu lines..."></textarea>
+            </div>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.getElementById("vision-file-input").addEventListener("change", (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              document.getElementById("vision-preview").innerHTML = `<img src="${r.result}" alt="Uploaded menu" style="max-height:160px;border-radius:12px;max-width:100%;" />`;
+              document.getElementById("vision-text").value = `Scanned File: ${f.name}\nReady for item review — edit lines as "Item Name - Rs Price"`;
+            };
+            r.readAsDataURL(f);
+          });
+        } else if (pluginId === "deal-booster") {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:18px;font-weight:800;">🚀 Sponsored Deal Booster</h2>
+              <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div class="form-field"><label>Offer Headline</label><input class="input-control" id="boost-title" placeholder="e.g. Weekend 20% Off Family Platter" /></div>
+            <div class="form-field"><label>Description</label><input class="input-control" id="boost-desc" placeholder="Valid on orders above Rs 800" /></div>
+            <div class="form-field"><label>Discount %</label><input class="input-control" id="boost-disc" type="number" value="20" /></div>
+            <button class="btn-primary" id="btn-pin-deal" style="width:100%;">Pin to Homepage Carousel</button>
+          `);
+          document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+          document.getElementById("btn-pin-deal").addEventListener("click", () => {
+            const title = document.getElementById("boost-title").value.trim();
+            if (!title) { showToast("Enter an offer headline"); return; }
+            state.sponsoredAds.unshift({
+              id: "ad_" + Date.now(),
+              title,
+              description: document.getElementById("boost-desc").value.trim(),
+              discount: document.getElementById("boost-disc").value.trim()
+            });
+            savePersistedState();
+            closeModal();
+            renderSponsoredCarousel();
+            showToast("Sponsored deal pinned to homepage!");
+          });
+        }
+      }
+
+      function openProUnlockModal(requestedPlugin) {
+        let proofDataUrl = "";
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display" style="font-size:18px;font-weight:800;">Unlock Seller &amp; Pro AI Suite</h2>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+          <div class="glass-card" style="padding:14px;margin-bottom:12px;background:var(--primary-soft);border-color:var(--primary);">
+            <div style="font-weight:800;font-size:15px;">Lifetime Unlock: Rs ${PRO_PRICE_RS}</div>
+            <div style="font-size:13px;margin-top:4px;">Send Rs ${PRO_PRICE_RS} via JazzCash to <strong>${JAZZCASH_NUMBER}</strong></div>
+            <button class="btn-secondary" id="btn-copy-jc" style="margin-top:8px;font-size:12px;padding:6px 12px;">Copy JazzCash ${JAZZCASH_NUMBER}</button>
+          </div>
+          <div class="form-field">
+            <label for="jc-trx-id">JazzCash Transaction ID (TID)</label>
+            <input class="input-control" id="jc-trx-id" placeholder="e.g. 0987654321" />
+          </div>
+          <div class="form-field">
+            <label for="jc-proof-file">Upload Payment Proof Screenshot</label>
+            <input class="input-control" id="jc-proof-file" type="file" accept="image/*" />
+          </div>
+          <button class="btn-primary" id="btn-submit-pro" style="width:100%;">Submit Payment for Owner Approval</button>
+        `);
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+        document.getElementById("btn-copy-jc").addEventListener("click", () => copyText(JAZZCASH_NUMBER));
+        document.getElementById("jc-proof-file").addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => { proofDataUrl = r.result; };
+          r.readAsDataURL(f);
+        });
+        document.getElementById("btn-submit-pro").addEventListener("click", () => {
+          const trxId = document.getElementById("jc-trx-id").value.trim();
+          if (!trxId) { showToast("Enter your JazzCash Transaction ID"); return; }
+          const uid = state.user?.uid || "guest_pro_" + Date.now();
+          state.proRequests.unshift({
+            id: "pro_" + Date.now(),
+            uid,
+            userName: state.user?.name || state.user?.phone || "Merchant User",
+            trxId,
+            proofDataUrl,
+            requestedPlugin,
+            status: "pending"
+          });
+          savePersistedState();
+          closeModal();
+          showToast("Payment submitted! Owner can approve in 1 tap from Owner Command Center.");
+        });
+      }
+
+      // =========================================================================
+      // 13. OWNER COMMAND CENTER (FULL CRUD, APPROVE SHOPS, PAYMENTS, ADS, NEWS)
+      // =========================================================================
+      function openOwnerCenterModal() {
+        closeDrawer();
+        if (!state.user || !state.user.isOwner) {
+          showToast("Owner authority required");
+          return;
+        }
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display" style="font-size:18px;font-weight:800;">Owner Command Center</h2>
+            <button class="btn-icon" id="modal-close-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+
+          <h3 class="font-display" style="font-size:14px;margin-bottom:8px;">Shops Management (${state.shops.length})</h3>
+          <div style="display:grid;gap:8px;margin-bottom:16px;">
+            ${state.shops.length ? state.shops.map((s) => `
+              <div class="glass-card" style="padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong>${escapeHtml(s.name)} (${escapeHtml(s.category)})</strong>
+                  <span class="badge ${s.status === "approved" ? "badge-success" : "badge-warning"}">${escapeHtml(s.status.toUpperCase())}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn-secondary owner-toggle-approve" data-id="${escapeHtml(s.id)}" style="font-size:11.5px;padding:5px 10px;">${s.status === "approved" ? "Suspend" : "Approve"}</button>
+                  <button class="btn-secondary owner-toggle-verify" data-id="${escapeHtml(s.id)}" style="font-size:11.5px;padding:5px 10px;">${s.verified ? "Unverify" : "Verify Badge"}</button>
+                  <button class="btn-secondary owner-toggle-sponsor" data-id="${escapeHtml(s.id)}" style="font-size:11.5px;padding:5px 10px;">${s.sponsored ? "Unpromote" : "Promote"}</button>
+                  <button class="btn-secondary owner-delete-shop" data-id="${escapeHtml(s.id)}" style="font-size:11.5px;padding:5px 10px;color:var(--primary);">Delete</button>
+                </div>
+              </div>
+            `).join("") : '<div style="font-size:12.5px;color:var(--text-muted);">No shops registered yet.</div>'}
+          </div>
+
+          <h3 class="font-display" style="font-size:14px;margin-bottom:8px;">JazzCash Rs 599 Pro Requests (${state.proRequests.length})</h3>
+          <div style="display:grid;gap:8px;margin-bottom:16px;">
+            ${state.proRequests.length ? state.proRequests.map((r) => `
+              <div class="glass-card" style="padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${escapeHtml(r.userName)} • TID: ${escapeHtml(r.trxId)}</strong>
+                  <span class="badge ${r.status === "approved" ? "badge-success" : "badge-warning"}">${escapeHtml(r.status.toUpperCase())}</span>
+                </div>
+                ${r.proofDataUrl ? `<img src="${r.proofDataUrl}" alt="Payment proof" style="max-height:110px;border-radius:10px;margin-top:6px;" />` : ""}
+                ${r.status !== "approved" ? `<div style="margin-top:8px;"><button class="btn-primary owner-approve-pro" data-id="${escapeHtml(r.id)}" style="font-size:12px;padding:6px 12px;">Approve Lifetime Pro</button></div>` : ""}
+              </div>
+            `).join("") : '<div style="font-size:12.5px;color:var(--text-muted);">No pending payment proofs.</div>'}
+          </div>
+
+          <h3 class="font-display" style="font-size:14px;margin-bottom:8px;">Publish Sponsored Ad or Platform News</h3>
+          <div class="form-field"><input class="input-control" id="owner-pub-title" placeholder="Headline" /></div>
+          <div class="form-field"><input class="input-control" id="owner-pub-body" placeholder="Details or promo description" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn-secondary" id="btn-pub-ad">Publish Sponsored Ad</button>
+            <button class="btn-primary" id="btn-pub-news">Publish News</button>
+          </div>
+        `);
+
+        document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+
+        document.querySelectorAll(".owner-toggle-approve").forEach((b) => b.addEventListener("click", () => {
+          const s = state.shops.find((x) => x.id === b.dataset.id);
+          if (s) s.status = s.status === "approved" ? "suspended" : "approved";
+          savePersistedState();
+          renderAll();
+          openOwnerCenterModal();
+        }));
+        document.querySelectorAll(".owner-toggle-verify").forEach((b) => b.addEventListener("click", () => {
+          const s = state.shops.find((x) => x.id === b.dataset.id);
+          if (s) s.verified = !s.verified;
+          savePersistedState();
+          renderAll();
+          openOwnerCenterModal();
+        }));
+        document.querySelectorAll(".owner-toggle-sponsor").forEach((b) => b.addEventListener("click", () => {
+          const s = state.shops.find((x) => x.id === b.dataset.id);
+          if (s) s.sponsored = !s.sponsored;
+          savePersistedState();
+          renderAll();
+          openOwnerCenterModal();
+        }));
+        document.querySelectorAll(".owner-delete-shop").forEach((b) => b.addEventListener("click", () => {
+          state.shops = state.shops.filter((x) => x.id !== b.dataset.id);
+          savePersistedState();
+          renderAll();
+          openOwnerCenterModal();
+        }));
+        document.querySelectorAll(".owner-approve-pro").forEach((b) => b.addEventListener("click", () => {
+          const req = state.proRequests.find((x) => x.id === b.dataset.id);
+          if (req) {
+            req.status = "approved";
+            if (!state.proUnlockedUsers.includes(req.uid)) state.proUnlockedUsers.push(req.uid);
+          }
+          savePersistedState();
+          renderAll();
+          openOwnerCenterModal();
+          showToast("Pro access unlocked!");
+        }));
+
+        document.getElementById("btn-pub-ad").addEventListener("click", () => {
+          const title = document.getElementById("owner-pub-title").value.trim();
+          const description = document.getElementById("owner-pub-body").value.trim();
+          if (!title) return;
+          state.sponsoredAds.unshift({ id: "ad_" + Date.now(), title, description });
+          savePersistedState();
+          renderSponsoredCarousel();
+          showToast("Sponsored Ad published!");
+        });
+
+        document.getElementById("btn-pub-news").addEventListener("click", () => {
+          const title = document.getElementById("owner-pub-title").value.trim();
+          const body = document.getElementById("owner-pub-body").value.trim();
+          if (!title) return;
+          state.news.unshift({ id: "news_" + Date.now(), title, body, date: new Date().toLocaleDateString() });
+          savePersistedState();
+          renderNewsFeed();
+          showToast("Platform News published!");
+        });
+      }
+
+      // =========================================================================
+      // 14. EVENT WIRING & INITIALIZATION
+      // =========================================================================
+      function init() {
+        // Service Worker registration
+        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+
+        requestStartupNotifications();
+        registerAndroidBackButton();
+
+        // Header & Drawer bindings
+        document.getElementById("btn-open-drawer").addEventListener("click", openDrawer);
+        document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+        document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+        document.getElementById("btn-open-location").addEventListener("click", openLocationModal);
+        document.getElementById("btn-open-cart").addEventListener("click", openCartModal);
+        document.getElementById("btn-open-auth").addEventListener("click", openAuthModal);
+        document.getElementById("btn-open-register-shop").addEventListener("click", openRegisterShopModal);
+        document.getElementById("drawer-register-shop").addEventListener("click", () => { closeDrawer(); openRegisterShopModal(); });
+        document.getElementById("drawer-auth-btn").addEventListener("click", () => { closeDrawer(); openAuthModal(); });
+        document.getElementById("btn-open-owner-center").addEventListener("click", openOwnerCenterModal);
+
+        // Modal backdrop close
+        document.getElementById("modal-overlay").addEventListener("click", (e) => {
+          if (e.target.id === "modal-overlay") closeModal();
+        });
+
+        // AI Sentinel bindings
+        document.getElementById("btn-ai-ask").addEventListener("click", () => {
+          runAiSentinel(document.getElementById("ai-query-input").value);
+        });
+        document.getElementById("ai-query-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") runAiSentinel(e.target.value);
+        });
+        document.getElementById("btn-voice-search").addEventListener("click", triggerVoiceSearch);
+        document.getElementById("btn-toggle-tts").addEventListener("click", () => {
+          state.ttsEnabled = !state.ttsEnabled;
+          document.getElementById("tts-label").textContent = state.ttsEnabled ? "TTS On" : "TTS Off";
+        });
+        document.querySelectorAll(".chip-btn").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const p = chip.dataset.aiPrompt;
+            document.getElementById("ai-query-input").value = p;
+            runAiSentinel(p);
+          });
+        });
+
+        // Category pills
+        document.querySelectorAll(".cat-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            document.querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            state.category = pill.dataset.cat;
+            renderShops();
+          });
+        });
+
+        // Drawer plugins
+        document.querySelectorAll("[data-plugin]").forEach((btn) => {
+          btn.addEventListener("click", () => openPluginModal(btn.dataset.plugin));
+        });
+
+        renderAll();
+
+        // Trigger Flagship Auth Bottom-Sheet on startup if no active session
+        if (!state.user) {
+          setTimeout(openAuthModal, 350);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
