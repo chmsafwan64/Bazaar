@@ -1,3 +1,292 @@
 name: Build Bazaar Android APK
-on: { push: { branches: [ main ] }, workflow_dispatch: {} }
-jobs: { build-apk: { runs-on: ubuntu-latest, steps: [ { name: Checkout Repository, uses: actions/checkout@v4 }, { name: Set up Node.js, uses: actions/setup-node@v4, with: { node-version: "20" } }, { name: Set up Java 17, uses: actions/setup-java@v4, with: { distribution: temurin, java-version: "17" } }, { name: Prepare Capacitor and Custom Icon, run: "sudo apt-get update && sudo apt-get install -y librsvg2-bin || true; mkdir -p www assets; cp index.html manifest.json sw.js .svg www/ 2>/dev/null || true; rsvg-convert -w 1024 -h 1024 logo-512-maskable.svg -o assets/icon.png 2>/dev/null || true; npm init -y && npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 && npx cap init Bazaar com.bazaar.marketplace --web-dir=www && npx cap add android; if [ -s assets/icon.png ]; then rm -f android/app/src/main/res/mipmap-/*.webp; for d in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do cp assets/icon.png $d/ic_launcher.png; cp assets/icon.png $d/ic_launcher_round.png; cp assets/icon.png $d/ic_launcher_foreground.png; done; fi; npx cap copy android" }, { name: Build Debug Android APK, run: "cd android && chmod +x gradlew && ./gradlew assembleDebug" }, { name: Upload Bazaar APK Artifact, uses: actions/upload-artifact@v4, with: { name: Bazaar-Android-APK, path: android/app/build/outputs/apk/debug/app-debug.apk } } ] } }
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Python for Icon & Manifest Tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow for Adaptive Launcher Icon Generation
+        run: python3 -m pip install --upgrade pip pillow
+
+      - name: Prepare Web Assets & Capacitor Android Platform
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2 @capacitor/app@^6.0.1 @codetrix-studio/capacitor-google-auth@^3.4.0-rc.4
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Replace Default Icons with Custom Marketplace Adaptive Icons
+        run: |
+          find android/app/src/main/res -name "*ic_launcher*" -delete
+          python3 - << 'PY'
+          import os
+          from PIL import Image, ImageDraw
+
+          SIZE = 1024
+
+          if os.path.exists("icon.png"):
+              print("Found custom icon.png in repo root — using it for all Android mipmaps.")
+              master_full = Image.open("icon.png").convert("RGBA").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+              master_fg = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+              fg_inner = master_full.resize((int(SIZE * 0.68), int(SIZE * 0.68)), Image.Resampling.LANCZOS)
+              pad = (SIZE - fg_inner.width) // 2
+              master_fg.paste(fg_inner, (pad, pad), fg_inner)
+          else:
+              base = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+              c1 = (225, 29, 72)
+              c2 = (79, 70, 229)
+              for y in range(SIZE):
+                  for x in range(SIZE):
+                      t = (x + y) / (2.0 * (SIZE - 1))
+                      r = int(c1[0] + (c2[0] - c1[0]) * t)
+                      g = int(c1[1] + (c2[1] - c1[1]) * t)
+                      b = int(c1[2] + (c2[2] - c1[2]) * t)
+                      base.putpixel((x, y), (r, g, b, 255))
+
+              def draw_marketplace_emblem(canvas, pad_ratio=0.0):
+                  d = ImageDraw.Draw(canvas)
+                  w, h = canvas.size
+                  cx, cy = w // 2, h // 2
+                  scale = 1.0 - pad_ratio
+                  sw = int(w * 0.54 * scale)
+                  sh = int(h * 0.48 * scale)
+                  stroke = max(6, int(w * 0.045 * scale))
+
+                  left = cx - sw // 2
+                  right = cx + sw // 2
+                  top = cy - sh // 2
+                  bottom = top + sh
+
+                  awning_h = int(sh * 0.34)
+                  inset = int(sw * 0.08)
+                  d.polygon(
+                      [(left + inset, top), (right - inset, top), (right, top + awning_h), (left, top + awning_h)],
+                      fill=(255, 255, 255, 255),
+                  )
+
+                  scallops = 4
+                  scallop_w = sw / scallops
+                  scallop_r = int(scallop_w / 2)
+                  for i in range(scallops):
+                      sx = int(left + i * scallop_w + scallop_w / 2)
+                      sy = top + awning_h
+                      d.ellipse(
+                          [sx - scallop_r, sy - scallop_r // 2, sx + scallop_r, sy + scallop_r],
+                          fill=(255, 255, 255, 255),
+                      )
+
+                  body_top = top + awning_h + int(scallop_r * 0.55)
+                  body_left = left + int(sw * 0.10)
+                  body_right = right - int(sw * 0.10)
+                  d.line(
+                      [(body_left, body_top), (body_left, bottom), (body_right, bottom), (body_right, body_top)],
+                      fill=(255, 255, 255, 255),
+                      width=stroke,
+                      joint="curve",
+                  )
+
+                  door_w = int(sw * 0.24)
+                  door_h = int((bottom - body_top) * 0.62)
+                  d.rectangle(
+                      [cx - door_w // 2, bottom - door_h, cx + door_w // 2, bottom],
+                      outline=(255, 255, 255, 255),
+                      width=max(4, stroke - 4),
+                  )
+
+              master_full = base.copy()
+              draw_marketplace_emblem(master_full, pad_ratio=0.06)
+
+              master_fg = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+              draw_marketplace_emblem(master_fg, pad_ratio=0.30)
+
+          mask = Image.new("L", (SIZE, SIZE), 0)
+          ImageDraw.Draw(mask).ellipse([0, 0, SIZE - 1, SIZE - 1], fill=255)
+          master_round = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+          master_round.paste(master_full, (0, 0), mask)
+
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          res_dir = "android/app/src/main/res"
+          for folder, (ic_sz, fg_sz) in densities.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              master_full.resize((ic_sz, ic_sz), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
+              master_round.resize((ic_sz, ic_sz), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher_round.png"))
+              master_fg.resize((fg_sz, fg_sz), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          os.makedirs(anydpi_dir, exist_ok=True)
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '    <background android:drawable="@color/ic_launcher_background"/>\n'
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+              '</adaptive-icon>\n'
+          )
+          for fname in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(anydpi_dir, fname), "w", encoding="utf-8") as f:
+                  f.write(adaptive_xml)
+
+          values_dir = os.path.join(res_dir, "values")
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<resources>\n'
+                  '    <color name="ic_launcher_background">#e11d48</color>\n'
+                  '</resources>\n'
+              )
+          PY
+
+      - name: Inject Native Android Permissions & Runtime Permission Bridge
+        run: |
+          python3 - << 'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          ANDROID_NS = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ANDROID_NS)
+
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+
+          app_el = root.find("application")
+          if app_el is not None:
+              app_el.set(f"{{{ANDROID_NS}}}icon", "@mipmap/ic_launcher")
+              app_el.set(f"{{{ANDROID_NS}}}roundIcon", "@mipmap/ic_launcher_round")
+
+          required_permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.READ_MEDIA_IMAGES",
+              "android.permission.READ_EXTERNAL_STORAGE",
+          ]
+
+          existing = {
+              elem.attrib.get(f"{{{ANDROID_NS}}}name")
+              for elem in root.findall("uses-permission")
+          }
+
+          for perm in required_permissions:
+              if perm not in existing:
+                  el = ET.Element("uses-permission")
+                  el.set(f"{{{ANDROID_NS}}}name", perm)
+                  root.insert(0, el)
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+
+          main_act = "android/app/src/main/java/com/bazaar/hyperlocal/MainActivity.java"
+          os.makedirs(os.path.dirname(main_act), exist_ok=True)
+          with open(main_act, "w", encoding="utf-8") as f:
+              f.write('''package com.bazaar.hyperlocal;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
+import com.getcapacitor.BridgeActivity;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends BridgeActivity {
+    private static final int REQ_CODE = 1001;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GoogleAuth.class);
+        super.onCreate(savedInstanceState);
+        requestNeededPermissions();
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> request.grant(request.getResources()));
+                }
+            });
+        }
+    }
+
+    private void requestNeededPermissions() {
+        List<String> perms = new ArrayList<>();
+        perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        perms.add(Manifest.permission.RECORD_AUDIO);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS);
+            perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+        } else {
+            perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+        }
+        List<String> toAsk = new ArrayList<>();
+        for (String p : perms) {
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                toAsk.add(p);
+            }
+        }
+        if (!toAsk.isEmpty()) {
+            ActivityCompat.requestPermissions(this, toAsk.toArray(new String[0]), REQ_CODE);
+        }
+    }
+}
+''')
+          PY
+
+      - name: Build Debug Android APK with Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Bazaar Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bazaar-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
