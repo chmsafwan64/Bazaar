@@ -285,6 +285,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Print APK SHA-1 Fingerprint
+        run: keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -i SHA1
+
       - name: Upload Bazaar Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
